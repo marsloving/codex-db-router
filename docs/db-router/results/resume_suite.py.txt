@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Resume frozen slots, preserving every previous attempt and quota rejection."""
+import argparse,concurrent.futures,datetime,hashlib,json,math,statistics,subprocess,sys,threading,time
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'db-router/dev'))
+from metrics import load_jsonl,model_metrics,sqwish_metrics,unknown_attempt_notices
+
+def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+def key(r):return (r['case_id'],r['group'],r['repetition'])
+def main():
+    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--suite',required=True);ap.add_argument('--probe-report',required=True);ap.add_argument('--jobs',type=int,default=2);args=ap.parse_args()
+    folder=(ROOT/'db-router/reports'/args.suite).resolve()
+    if folder.parent!=(ROOT/'db-router/reports').resolve():raise SystemExit('Expected a direct suite report directory')
+    manifest=folder/'manifest.json';data=json.loads(manifest.read_text());records=data['runs'];initial=len(records)
+    if subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()!=data['git_sha']:raise SystemExit('Frozen source commit changed')
+    for name,expected in data['binary_sha256'].items():
+        if sha(ROOT/'db-router/.cache/build/target/dev-small'/name)!=expected:raise SystemExit('Frozen runtime binary changed: '+name)
+    for name in ['run_case.py','metrics.py']:
+        old=subprocess.check_output(['git','show',data['git_sha']+':db-router/dev/'+name],cwd=ROOT)
+        if hashlib.sha256(old).hexdigest()!=sha(ROOT/'db-router/dev'/name):raise SystemExit('Frozen model input/evaluator source changed')
+    expected=records[0]
+    if sha(ROOT/'db-router/fixture/benchmark_eval.json')!=expected['benchmark_sha256']:raise SystemExit('Frozen benchmark changed')
+    if sha(ROOT/'db-router/runtime-data/full_schema_by_name.json')!=expected['metadata_sha256']:raise SystemExit('Frozen metadata changed')
+    cases=json.loads((ROOT/'db-router/fixture/benchmark_eval.json').read_text());case_map={c['id']:c for c in cases}
+    probe=Path(args.probe_report).resolve();probe_result=json.loads((probe/'result.json').read_text())
+    if probe_result['case_id']!='Q11' or probe_result['group']!='baseline':raise SystemExit('Expected the failed Q11 baseline recovery probe')
+    if probe_result['exit_code']!=0:raise SystemExit('Recovery probe was not accepted; no further calls made')
+    lock=threading.Lock();stop=threading.Event();start=time.time()
+    segment=max((r.get('segment',1) for r in records),default=1)+1
+    for r in records:r.setdefault('segment',1)
+    data.setdefault('resume_events',[]).append({'at_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'segment':segment,'prior_attempts':initial,'controller_sha256':sha(Path(__file__)),'reason':'user confirmed model quota restored'})
+    data['stopped_for_environment_error']=False
+    def done():return {key(r) for r in records if r['exit_code']==0}
+    def persist():
+        data.update(completed_runs=len(records),attempts_recorded=len(records),completed_slots=len(done()),pending_slots=data['planned_runs']-len(done()),runs=records,stopped_for_environment_error=stop.is_set(),resume_active_seconds=time.time()-start)
+        temp=folder/'manifest.next.json';temp.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n');temp.replace(manifest)
+    def accept(result,report,repeat,order):
+        if result['git_sha']!=data['git_sha'] or result['binary_sha256']!=data['binary_sha256']['codex'] or result.get('code_mode_host_sha256')!=data['binary_sha256']['codex-code-mode-host']:raise RuntimeError('Frozen source or runtime changed')
+        for item in ['model','reasoning','metadata_sha256','benchmark_sha256','container_image_id']:
+            if result.get(item)!=expected.get(item):raise RuntimeError('Frozen experimental setting changed: '+item)
+        case=case_map[result['case_id']];context=[e for e in load_jsonl(report/'db-router.jsonl') if e.get('event')=='database_context'];route=context[0] if context else {};required=set(case['required_tables'])
+        result.update(repetition=repeat,pair_order=order,report_dir=str(report),segment=segment,reference_initial_table_recall=len(required.intersection(route.get('selected_tables',[])))/len(required) if required and result['group']=='optimized' else None,reference_expanded_table_recall=len(required.intersection(route.get('expanded_tables',[])))/len(required) if required else None,context_bytes=route.get('context_bytes'),expanded_table_count=len(route.get('expanded_tables',[])),route_status=route.get('status'))
+        result['attempt_for_slot']=1+sum(key(r)==key(result) for r in records)
+        result.pop('actual',None);records.append(result);persist()
+        print(json.dumps({'completed_slots':len(done()),'target_slots':data['planned_runs'],'attempts':len(records),'case_id':result['case_id'],'group':result['group'],'repetition':repeat,'correct':result['correct'],'exit_code':result['exit_code']},ensure_ascii=False),flush=True)
+        message=str(result.get('errors',[])).lower()
+        if result['exit_code']!=0 and any(x in message for x in ['not supported','invalid_grant','usage limit','quota','unauthorized']):
+            data.setdefault('fatal_errors',[]).append({'case_id':result['case_id'],'group':result['group'],'segment':segment,'detail':result['errors']});stop.set();persist()
+    if not any(r['run_id']==probe_result['run_id'] for r in records):
+        if ('Q11','baseline',2) in done():raise SystemExit('Recovery slot already completed; refusing duplicate run')
+        accept(probe_result,probe,2,2)
+    def pair(index,repeat,case):
+        groups=['baseline','optimized'] if (index+repeat-1)%2==0 else ['optimized','baseline']
+        for order,group in enumerate(groups,1):
+            with lock:
+                if stop.is_set():return
+                if (case['id'],group,repeat) in done():continue
+            proc=subprocess.run([sys.executable,str(ROOT/'db-router/dev/run_case.py'),'--case',case['id'],'--group',group],cwd=ROOT,text=True,capture_output=True)
+            reports=[s[7:] for s in proc.stdout.splitlines() if s.startswith('report=')]
+            if not reports:
+                with lock:data.setdefault('fatal_errors',[]).append({'error':'resume runner failed','stderr_tail':proc.stderr[-1000:]});stop.set();persist()
+                return
+            report=Path(reports[-1]);result=json.loads((report/'result.json').read_text())
+            with lock:accept(result,report,repeat,order)
+    persist()
+    with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
+        futures=[pool.submit(pair,i,rep,case) for rep in range(1,data['repetitions']+1) for i,case in enumerate(cases)]
+        for future in concurrent.futures.as_completed(futures):future.result()
+    latest={key(r):r for r in records if r['exit_code']==0};groups={}
+    for group in ['baseline','optimized']:
+        all_attempts=[r for r in records if r['group']==group];completed=[r for r in latest.values() if r['group']==group];times=sorted(r['elapsed_seconds'] for r in completed);all_times=sorted(r['elapsed_seconds'] for r in all_attempts)
+        responses=[];routes=[];unknown=0
+        for r in all_attempts:
+            report=Path(r['report_dir']);responses.extend(load_jsonl(report/'model-usage.jsonl'));routes.extend(load_jsonl(report/'db-router.jsonl'));unknown+=unknown_attempt_notices(report)
+        groups[group]={'completed_slots':len(completed),'correct_slots':sum(r['correct'] for r in completed),'attempts':len(all_attempts),'environment_rejected_attempts':sum(r['exit_code']!=0 for r in all_attempts),'median_completed_query_seconds':statistics.median(times) if times else None,'p95_completed_query_seconds':times[math.ceil(.95*len(times))-1] if times else None,'median_all_attempt_seconds':statistics.median(all_times) if all_times else None,'active_seconds_all_attempts':sum(all_times),'main_model':model_metrics(responses,unknown),'sqwish':sqwish_metrics(routes)}
+    summary={'suite':data['suite'],'git_sha':data['git_sha'],'complete':len(latest)==data['planned_runs'],'planned_slots':data['planned_runs'],'completed_slots':len(latest),'attempts_recorded':len(records),'groups':groups,'quota_interruption_preserved':True,'segments':segment,'main_model_monetary_cost':'unknown: ChatGPT authentication supplies usage, not per-request API billing','latency_note':'Completed query timing and all-attempt timing are both reported; quota waiting between segments is excluded from active execution and disclosed as an interruption.'}
+    (folder/'summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2)+'\n');persist();print('suite_report='+str(folder),flush=True)
+    raise SystemExit(0 if summary['complete'] else 1)
+if __name__=='__main__':main()

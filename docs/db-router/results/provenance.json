@@ -1,0 +1,23 @@
+{
+  "git_sha": "571aa9c461d9d9edec90b1dfb5c8c7f3809e606b",
+  "binary_sha256": "a04fd1c03f9dd4d61f36a08aee3491d6c10ebdf94acaa58e95e3aa2717df507a",
+  "code_mode_host_sha256": "bb52e6ffb2e69c482fb71e162cc4db2d4c5fc37f7f3a620a360e057f391e5a9a",
+  "container_image_id": "sha256:7638f57c9027dca919c2a38ded5b35aba58e841c3bafa00d327d07affebec1d8",
+  "metadata_sha256": "8128530a88e2ca6cc6b04fc6079e9fe3129e2c296f4c150b6745b77b06f8dc0c",
+  "benchmark_sha256": "e7b36fcea91156ec79fce335502eb41fb3181d83e8114de319db862eb5a6efa7",
+  "model": "gpt-6.1-sol",
+  "reasoning": "medium",
+  "suite": "suite-20261023T090836Z",
+  "repetitions": 3,
+  "workers": 2,
+  "resume_events": [
+    {
+      "at_utc": "2026-10-23T13:56:57.997908+00:00",
+      "segment": 2,
+      "prior_attempts": 53,
+      "controller_sha256": "7ae8b966a7b8feea114ff94927340f9e9c02af4075d476860080b5be8ed65d90",
+      "reason": "user confirmed model quota restored"
+    }
+  ],
+  "raw_reports": "/home/marsloving/projects/codex-db-router/db-router/reports/suite-20261023T090836Z"
+}

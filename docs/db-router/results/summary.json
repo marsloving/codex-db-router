@@ -1,0 +1,90 @@
+{
+  "suite": "suite-20261023T090836Z",
+  "git_sha": "571aa9c461d9d9edec90b1dfb5c8c7f3809e606b",
+  "complete": true,
+  "planned_slots": 90,
+  "completed_slots": 90,
+  "attempts_recorded": 92,
+  "groups": {
+    "baseline": {
+      "completed_slots": 45,
+      "correct_slots": 45,
+      "attempts": 47,
+      "environment_rejected_attempts": 2,
+      "median_completed_query_seconds": 37.39279672000157,
+      "p95_completed_query_seconds": 49.98437860699778,
+      "median_all_attempt_seconds": 37.15217077100169,
+      "active_seconds_all_attempts": 1801.5472477610092,
+      "main_model": {
+        "responses": 90,
+        "observed_attempts": 92,
+        "usage_unknown_attempt_notices": 2,
+        "duplicate_records_ignored": 0,
+        "conflicting_response_records": 0,
+        "input_tokens": 4157719,
+        "output_tokens": 23315,
+        "output_usage_coverage": 0.9782608695652174,
+        "input_usage_coverage": 0.9782608695652174,
+        "cache_usage_coverage": 0.9782608695652174,
+        "cache_hit_request_rate": 0.6,
+        "weighted_cached_token_ratio": 0.5191769814169741,
+        "cached_input_tokens": 2158592,
+        "cache_write_input_tokens": 0,
+        "cache_write_usage_coverage": 0.9782608695652174,
+        "invalid_cache_counts": 0
+      },
+      "sqwish": {
+        "route_calls": 0,
+        "http_attempts": 0,
+        "responses": 0,
+        "input_tokens": null,
+        "charge_usd": "0",
+        "known_charge_usd": "0",
+        "charge_coverage": null,
+        "fallback_count": 0
+      }
+    },
+    "optimized": {
+      "completed_slots": 45,
+      "correct_slots": 45,
+      "attempts": 45,
+      "environment_rejected_attempts": 0,
+      "median_completed_query_seconds": 40.25868878300025,
+      "p95_completed_query_seconds": 57.662877277001826,
+      "median_all_attempt_seconds": 40.25868878300025,
+      "active_seconds_all_attempts": 1854.7420030630055,
+      "main_model": {
+        "responses": 90,
+        "observed_attempts": 90,
+        "usage_unknown_attempt_notices": 0,
+        "duplicate_records_ignored": 0,
+        "conflicting_response_records": 0,
+        "input_tokens": 1548052,
+        "output_tokens": 23376,
+        "output_usage_coverage": 1.0,
+        "input_usage_coverage": 1.0,
+        "cache_usage_coverage": 1.0,
+        "cache_hit_request_rate": 0.5555555555555556,
+        "weighted_cached_token_ratio": 0.48122414492536425,
+        "cached_input_tokens": 744960,
+        "cache_write_input_tokens": 0,
+        "cache_write_usage_coverage": 1.0,
+        "invalid_cache_counts": 0
+      },
+      "sqwish": {
+        "route_calls": 45,
+        "http_attempts": 50,
+        "responses": 45,
+        "input_tokens": 247776,
+        "charge_usd": "0.004955520",
+        "known_charge_usd": "0.004955520",
+        "charge_coverage": 1.0,
+        "fallback_count": 0
+      }
+    }
+  },
+  "quota_interruption_preserved": true,
+  "segments": 2,
+  "main_model_monetary_cost": "unknown: ChatGPT authentication supplies usage, not per-request API billing",
+  "latency_note": "Completed query timing and all-attempt timing are both reported; quota waiting between segments is excluded from active execution and disclosed as an interruption."
+}

@@ -616,3 +616,6 @@ cache_write_input_tokens为null表示该示例没有取得原始写入统计，�
 
 
 实机状态更新：再次检查docker version已成功返回Linux客户端及Docker Desktop 4.96.0服务端，WSL集成挂载已出现。先前命令失败是当时的观测，不代表用户没有开启设置；具体瞬时原因尚未确定。沙箱内其他Docker命令访问socket被拒绝，沙箱外docker ps及镜像列表已通过，现有容器为空。已从本地e18a20d6提交建立独立worktree /home/marsloving/projects/codex-db-router，开发分支feature/db-router，原目录events.jsonl保持原样。后续容器、挂载及构建以执行日志为准。
+
+
+容器实施进展：专用开发镜像codex-db-router-dev:rust-1.95.0已构建，专用容器同名；以UID/GID 1001运行。docker-check.json记录引擎、stdout/stderr、退出码7、双向挂载与/data只读属性全部通过，容器rustc实际为1.95.0，三个SQLite各20表可读。原版CLI构建进行中，尚未通过编译和启动；本次未改功能源码、未调用付费推理。首个本地测试基础提交为ccb6846179，作者使用用户提供的姓名与邮箱，没有修改全局Git配置。

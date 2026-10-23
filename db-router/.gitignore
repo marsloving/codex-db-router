@@ -1,0 +1,5 @@
+reports/*
+!reports/.gitkeep
+runtime-data/
+.env
+.cache/

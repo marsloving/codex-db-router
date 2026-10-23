@@ -1,0 +1,47 @@
+[
+  {
+    "name": "crm_sales",
+    "title": "客户与销售库",
+    "description": "客户档案、销售线索、商机、报价、订单和售后；订单金额是交易口径，不等同于财务收款。",
+    "excludes": "采购库存查 erp_supply；开票、收款与会计查 finance",
+    "engine": "SQLite 3",
+    "encoding": "UTF-8",
+    "currency": "CNY",
+    "timezone": "Asia/Shanghai",
+    "date_range": [
+      "2026-08-01",
+      "2026-10-20"
+    ],
+    "synthetic": true
+  },
+  {
+    "name": "erp_supply",
+    "title": "采购与库存库",
+    "description": "供应商、采购订单、仓库、库存、物流与生产；产品编码对接销售产品。",
+    "excludes": "客户订单查 crm_sales；供应商付款查 finance",
+    "engine": "SQLite 3",
+    "encoding": "UTF-8",
+    "currency": "CNY",
+    "timezone": "Asia/Shanghai",
+    "date_range": [
+      "2026-08-01",
+      "2026-10-20"
+    ],
+    "synthetic": true
+  },
+  {
+    "name": "finance",
+    "title": "财务与结算库",
+    "description": "发票、应收应付、收付款、费用、预算与会计分录；按原币 CNY 测试。",
+    "excludes": "销售订单明细查 crm_sales；实物库存查 erp_supply",
+    "engine": "SQLite 3",
+    "encoding": "UTF-8",
+    "currency": "CNY",
+    "timezone": "Asia/Shanghai",
+    "date_range": [
+      "2026-08-01",
+      "2026-10-20"
+    ],
+    "synthetic": true
+  }
+]

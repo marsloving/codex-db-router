@@ -1,0 +1,34 @@
+{
+  "status": "passed",
+  "databases": [
+    {
+      "database": "crm_sales",
+      "tables": 20,
+      "columns": 185,
+      "rows": 660,
+      "declared_foreign_keys": 2
+    },
+    {
+      "database": "erp_supply",
+      "tables": 20,
+      "columns": 170,
+      "rows": 630,
+      "declared_foreign_keys": 2
+    },
+    {
+      "database": "finance",
+      "tables": 20,
+      "columns": 171,
+      "rows": 660,
+      "declared_foreign_keys": 2
+    }
+  ],
+  "relationship_checks": 81,
+  "benchmark_queries": 15,
+  "regression_traps": [
+    "订单金额JOIN明细后翻倍",
+    "跨库客户ID误关联返回0行",
+    "客户业务编码正确关联30行",
+    "可空订单关系存在"
+  ]
+}

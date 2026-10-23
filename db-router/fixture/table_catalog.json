@@ -1,0 +1,519 @@
+[
+  {
+    "database": "crm_sales",
+    "name": "regions",
+    "title": "销售区域",
+    "description": "销售区域；一行一个销售区域",
+    "row_grain": "一行一个销售区域",
+    "aliases": [
+      "地区",
+      "销售大区"
+    ]
+  },
+  {
+    "database": "crm_sales",
+    "name": "customers",
+    "title": "客户主档",
+    "description": "客户主档；一行一个客户",
+    "row_grain": "一行一个客户",
+    "aliases": [
+      "客户",
+      "购买方"
+    ]
+  },
+  {
+    "database": "crm_sales",
+    "name": "contacts",
+    "title": "客户联系人",
+    "description": "客户联系人；一行一个客户联系人",
+    "row_grain": "一行一个客户联系人",
+    "aliases": []
+  },
+  {
+    "database": "crm_sales",
+    "name": "sales_reps",
+    "title": "销售人员",
+    "description": "销售人员；一行一个销售人员",
+    "row_grain": "一行一个销售人员",
+    "aliases": []
+  },
+  {
+    "database": "crm_sales",
+    "name": "product_categories",
+    "title": "产品分类",
+    "description": "产品分类；一行一个产品分类",
+    "row_grain": "一行一个产品分类",
+    "aliases": []
+  },
+  {
+    "database": "crm_sales",
+    "name": "products",
+    "title": "销售产品",
+    "description": "销售产品；一行一个可销售产品",
+    "row_grain": "一行一个可销售产品",
+    "aliases": [
+      "商品",
+      "SKU"
+    ]
+  },
+  {
+    "database": "crm_sales",
+    "name": "price_lists",
+    "title": "产品价格表",
+    "description": "产品价格表；一行一个产品在某渠道的价格版本",
+    "row_grain": "一行一个产品在某渠道的价格版本",
+    "aliases": []
+  },
+  {
+    "database": "crm_sales",
+    "name": "leads",
+    "title": "销售线索",
+    "description": "销售线索；一行一条销售线索",
+    "row_grain": "一行一条销售线索",
+    "aliases": []
+  },
+  {
+    "database": "crm_sales",
+    "name": "opportunities",
+    "title": "销售商机",
+    "description": "销售商机；一行一个商机",
+    "row_grain": "一行一个商机",
+    "aliases": []
+  },
+  {
+    "database": "crm_sales",
+    "name": "quotes",
+    "title": "销售报价",
+    "description": "销售报价；一行一份报价单",
+    "row_grain": "一行一份报价单",
+    "aliases": []
+  },
+  {
+    "database": "crm_sales",
+    "name": "quote_items",
+    "title": "报价明细",
+    "description": "报价明细；一行一个报价商品行",
+    "row_grain": "一行一个报价商品行",
+    "aliases": []
+  },
+  {
+    "database": "crm_sales",
+    "name": "orders",
+    "title": "销售订单",
+    "description": "销售订单；一行一张订单；一个客户可有多张订单",
+    "row_grain": "一行一张订单；一个客户可有多张订单",
+    "aliases": [
+      "销售单",
+      "客户订单"
+    ]
+  },
+  {
+    "database": "crm_sales",
+    "name": "order_items",
+    "title": "订单明细",
+    "description": "订单明细；一行一个订单商品行；一张订单可有多行",
+    "row_grain": "一行一个订单商品行；一张订单可有多行",
+    "aliases": [
+      "销售明细"
+    ]
+  },
+  {
+    "database": "crm_sales",
+    "name": "sales_returns",
+    "title": "销售退货",
+    "description": "销售退货；一行一条已批准退货明细",
+    "row_grain": "一行一条已批准退货明细",
+    "aliases": []
+  },
+  {
+    "database": "crm_sales",
+    "name": "contracts",
+    "title": "销售合同",
+    "description": "销售合同；一行一份合同",
+    "row_grain": "一行一份合同",
+    "aliases": []
+  },
+  {
+    "database": "crm_sales",
+    "name": "customer_addresses",
+    "title": "客户地址",
+    "description": "客户地址；一行一个客户地址",
+    "row_grain": "一行一个客户地址",
+    "aliases": []
+  },
+  {
+    "database": "crm_sales",
+    "name": "customer_tags",
+    "title": "客户标签记录",
+    "description": "客户标签记录；一行一个客户的一条标签记录",
+    "row_grain": "一行一个客户的一条标签记录",
+    "aliases": []
+  },
+  {
+    "database": "crm_sales",
+    "name": "campaigns",
+    "title": "营销活动",
+    "description": "营销活动；一行一个营销活动",
+    "row_grain": "一行一个营销活动",
+    "aliases": []
+  },
+  {
+    "database": "crm_sales",
+    "name": "campaign_members",
+    "title": "活动参与客户",
+    "description": "活动参与客户；一行一个客户参与某活动的记录",
+    "row_grain": "一行一个客户参与某活动的记录",
+    "aliases": []
+  },
+  {
+    "database": "crm_sales",
+    "name": "support_tickets",
+    "title": "客户售后工单",
+    "description": "客户售后工单；一行一个售后工单",
+    "row_grain": "一行一个售后工单",
+    "aliases": [
+      "客服",
+      "售后"
+    ]
+  },
+  {
+    "database": "erp_supply",
+    "name": "suppliers",
+    "title": "供应商主档",
+    "description": "供应商主档；一行一个供应商",
+    "row_grain": "一行一个供应商",
+    "aliases": []
+  },
+  {
+    "database": "erp_supply",
+    "name": "supplier_contacts",
+    "title": "供应商联系人",
+    "description": "供应商联系人；一行一个供应商联系人",
+    "row_grain": "一行一个供应商联系人",
+    "aliases": []
+  },
+  {
+    "database": "erp_supply",
+    "name": "warehouses",
+    "title": "仓库",
+    "description": "仓库；一行一个仓库",
+    "row_grain": "一行一个仓库",
+    "aliases": []
+  },
+  {
+    "database": "erp_supply",
+    "name": "warehouse_bins",
+    "title": "仓库库位",
+    "description": "仓库库位；一行一个仓库内的库位",
+    "row_grain": "一行一个仓库内的库位",
+    "aliases": []
+  },
+  {
+    "database": "erp_supply",
+    "name": "items",
+    "title": "物料主档",
+    "description": "物料主档；一行一种库存物料",
+    "row_grain": "一行一种库存物料",
+    "aliases": [
+      "物料",
+      "存货"
+    ]
+  },
+  {
+    "database": "erp_supply",
+    "name": "supplier_items",
+    "title": "供应商物料报价",
+    "description": "供应商物料报价；一行一个供应商对一种物料的报价",
+    "row_grain": "一行一个供应商对一种物料的报价",
+    "aliases": []
+  },
+  {
+    "database": "erp_supply",
+    "name": "purchase_orders",
+    "title": "采购订单",
+    "description": "采购订单；一行一张采购订单",
+    "row_grain": "一行一张采购订单",
+    "aliases": [
+      "采购单"
+    ]
+  },
+  {
+    "database": "erp_supply",
+    "name": "purchase_order_items",
+    "title": "采购订单明细",
+    "description": "采购订单明细；一行一条采购物料行",
+    "row_grain": "一行一条采购物料行",
+    "aliases": []
+  },
+  {
+    "database": "erp_supply",
+    "name": "goods_receipts",
+    "title": "采购收货单",
+    "description": "采购收货单；一行一张采购收货单",
+    "row_grain": "一行一张采购收货单",
+    "aliases": []
+  },
+  {
+    "database": "erp_supply",
+    "name": "goods_receipt_items",
+    "title": "收货明细",
+    "description": "收货明细；一行一条收货物料明细",
+    "row_grain": "一行一条收货物料明细",
+    "aliases": []
+  },
+  {
+    "database": "erp_supply",
+    "name": "inventory_balances",
+    "title": "库存余额",
+    "description": "库存余额；一行一种物料在一个仓库的当前快照；与流水独立生成",
+    "row_grain": "一行一种物料在一个仓库的当前快照；与流水独立生成",
+    "aliases": [
+      "现存量",
+      "可用库存"
+    ]
+  },
+  {
+    "database": "erp_supply",
+    "name": "inventory_movements",
+    "title": "库存流水",
+    "description": "库存流水；一行一笔物料出入库；用于期间变动，不直接等于余额快照",
+    "row_grain": "一行一笔物料出入库；用于期间变动，不直接等于余额快照",
+    "aliases": []
+  },
+  {
+    "database": "erp_supply",
+    "name": "stock_transfers",
+    "title": "调拨单",
+    "description": "调拨单；一行一张跨仓调拨单",
+    "row_grain": "一行一张跨仓调拨单",
+    "aliases": []
+  },
+  {
+    "database": "erp_supply",
+    "name": "stock_transfer_items",
+    "title": "调拨明细",
+    "description": "调拨明细；一行一张调拨单中的一种物料",
+    "row_grain": "一行一张调拨单中的一种物料",
+    "aliases": []
+  },
+  {
+    "database": "erp_supply",
+    "name": "stocktakes",
+    "title": "盘点单",
+    "description": "盘点单；一行一张仓库盘点单",
+    "row_grain": "一行一张仓库盘点单",
+    "aliases": []
+  },
+  {
+    "database": "erp_supply",
+    "name": "stocktake_items",
+    "title": "盘点明细",
+    "description": "盘点明细；一行一种物料的盘点记录",
+    "row_grain": "一行一种物料的盘点记录",
+    "aliases": []
+  },
+  {
+    "database": "erp_supply",
+    "name": "shipments",
+    "title": "销售发货单",
+    "description": "销售发货单；一行一张发货单；一个销售订单可拆分发货",
+    "row_grain": "一行一张发货单；一个销售订单可拆分发货",
+    "aliases": []
+  },
+  {
+    "database": "erp_supply",
+    "name": "shipment_items",
+    "title": "发货明细",
+    "description": "发货明细；一行一条发货物料明细",
+    "row_grain": "一行一条发货物料明细",
+    "aliases": []
+  },
+  {
+    "database": "erp_supply",
+    "name": "carriers",
+    "title": "承运商",
+    "description": "承运商；一行一个承运商",
+    "row_grain": "一行一个承运商",
+    "aliases": []
+  },
+  {
+    "database": "erp_supply",
+    "name": "quality_inspections",
+    "title": "采购质检记录",
+    "description": "采购质检记录；一行一种收货物料的质检记录",
+    "row_grain": "一行一种收货物料的质检记录",
+    "aliases": []
+  },
+  {
+    "database": "finance",
+    "name": "customers",
+    "title": "财务客户账户",
+    "description": "财务客户账户；一行一个客户财务账户；区别于CRM客户档案",
+    "row_grain": "一行一个客户财务账户；区别于CRM客户档案",
+    "aliases": [
+      "客户账户",
+      "应收客户"
+    ]
+  },
+  {
+    "database": "finance",
+    "name": "vendors",
+    "title": "财务供应商账户",
+    "description": "财务供应商账户；一行一个供应商财务账户",
+    "row_grain": "一行一个供应商财务账户",
+    "aliases": []
+  },
+  {
+    "database": "finance",
+    "name": "bank_accounts",
+    "title": "企业银行账户",
+    "description": "企业银行账户；一行一个模拟银行账户",
+    "row_grain": "一行一个模拟银行账户",
+    "aliases": []
+  },
+  {
+    "database": "finance",
+    "name": "invoices",
+    "title": "销项发票",
+    "description": "销项发票；一行一张销售发票；可多张对应同一订单",
+    "row_grain": "一行一张销售发票；可多张对应同一订单",
+    "aliases": [
+      "开票",
+      "销项"
+    ]
+  },
+  {
+    "database": "finance",
+    "name": "invoice_lines",
+    "title": "销项发票明细",
+    "description": "销项发票明细；一行一张发票的一条商品明细",
+    "row_grain": "一行一张发票的一条商品明细",
+    "aliases": []
+  },
+  {
+    "database": "finance",
+    "name": "receipts",
+    "title": "客户收款",
+    "description": "客户收款；一行一笔实际收款；不等同于销售额",
+    "row_grain": "一行一笔实际收款；不等同于销售额",
+    "aliases": [
+      "回款",
+      "到账"
+    ]
+  },
+  {
+    "database": "finance",
+    "name": "receipt_allocations",
+    "title": "收款核销明细",
+    "description": "收款核销明细；一行一笔收款分配到一张发票的金额",
+    "row_grain": "一行一笔收款分配到一张发票的金额",
+    "aliases": []
+  },
+  {
+    "database": "finance",
+    "name": "receivables",
+    "title": "应收余额",
+    "description": "应收余额；一行一张发票的余额快照",
+    "row_grain": "一行一张发票的余额快照",
+    "aliases": [
+      "应收账款",
+      "欠款"
+    ]
+  },
+  {
+    "database": "finance",
+    "name": "vendor_invoices",
+    "title": "进项发票",
+    "description": "进项发票；一行一张供应商发票",
+    "row_grain": "一行一张供应商发票",
+    "aliases": []
+  },
+  {
+    "database": "finance",
+    "name": "payments",
+    "title": "供应商付款",
+    "description": "供应商付款；一行一笔实际付款",
+    "row_grain": "一行一笔实际付款",
+    "aliases": []
+  },
+  {
+    "database": "finance",
+    "name": "payment_allocations",
+    "title": "付款核销明细",
+    "description": "付款核销明细；一行一笔付款分配到一张进项发票的金额",
+    "row_grain": "一行一笔付款分配到一张进项发票的金额",
+    "aliases": []
+  },
+  {
+    "database": "finance",
+    "name": "payables",
+    "title": "应付余额",
+    "description": "应付余额；一行一张进项发票的余额快照",
+    "row_grain": "一行一张进项发票的余额快照",
+    "aliases": []
+  },
+  {
+    "database": "finance",
+    "name": "cost_centers",
+    "title": "成本中心",
+    "description": "成本中心；一行一个成本中心",
+    "row_grain": "一行一个成本中心",
+    "aliases": []
+  },
+  {
+    "database": "finance",
+    "name": "expense_claims",
+    "title": "费用报销单",
+    "description": "费用报销单；一行一张报销单",
+    "row_grain": "一行一张报销单",
+    "aliases": []
+  },
+  {
+    "database": "finance",
+    "name": "expense_lines",
+    "title": "报销明细",
+    "description": "报销明细；一行一个费用项目",
+    "row_grain": "一行一个费用项目",
+    "aliases": []
+  },
+  {
+    "database": "finance",
+    "name": "gl_accounts",
+    "title": "会计科目",
+    "description": "会计科目；一行一个会计科目",
+    "row_grain": "一行一个会计科目",
+    "aliases": []
+  },
+  {
+    "database": "finance",
+    "name": "journal_entries",
+    "title": "会计凭证",
+    "description": "会计凭证；一行一张会计凭证",
+    "row_grain": "一行一张会计凭证",
+    "aliases": []
+  },
+  {
+    "database": "finance",
+    "name": "journal_lines",
+    "title": "会计分录",
+    "description": "会计分录；一行一条借方或贷方分录；同凭证借贷平衡",
+    "row_grain": "一行一条借方或贷方分录；同凭证借贷平衡",
+    "aliases": []
+  },
+  {
+    "database": "finance",
+    "name": "budgets",
+    "title": "预算",
+    "description": "预算；一行一个成本中心在某期间的预算",
+    "row_grain": "一行一个成本中心在某期间的预算",
+    "aliases": []
+  },
+  {
+    "database": "finance",
+    "name": "exchange_rates",
+    "title": "汇率参考",
+    "description": "汇率参考；一行一个日期一个币种对的汇率；本样本交易仅CNY",
+    "row_grain": "一行一个日期一个币种对的汇率；本样本交易仅CNY",
+    "aliases": []
+  }
+]

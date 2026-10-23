@@ -5073,6 +5073,42 @@ impl Session {
         usage: Option<&TokenUsage>,
         usage_metadata: Option<&ResponseUsageMetadata>,
     ) {
+        // Preserve the provider's original usage fields for the explicit database experiment.
+        // Normalized TokenUsage defaults cannot distinguish missing cache details from zero reads.
+        if let Some(dir) = turn_context
+            .config
+            .db_router
+            .as_ref()
+            .filter(|db| db.enabled)
+            .and_then(|db| db.report_dir.as_ref())
+        {
+            let record = serde_json::json!({
+                "event":"model_response", "response_id":response_id,
+                "turn_id":turn_context.sub_id, "usage":usage,
+                "raw_usage":usage_metadata.and_then(|m| m.metadata.as_ref()),
+                "completed_at_unix_ms":std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH).ok().map(|d|d.as_millis() as u64),
+            });
+            let dir = dir.clone();
+            let line = format!("{record}\n");
+            let write = tokio::task::spawn_blocking(move || -> std::io::Result<()> {
+                use std::io::Write;
+                static WRITE_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+                let _guard = WRITE_LOCK
+                    .lock()
+                    .map_err(|_| std::io::Error::other("usage log lock poisoned"))?;
+                std::fs::create_dir_all(&dir)?;
+                let mut file = std::fs::OpenOptions::new()
+                    .create(true)
+                    .append(true)
+                    .open(dir.join("model-usage.jsonl"))?;
+                file.write_all(line.as_bytes())
+            })
+            .await;
+            if !matches!(write, Ok(Ok(()))) {
+                tracing::warn!("database model usage could not be saved");
+            }
+        }
         self.send_event(
             turn_context,
             EventMsg::RawResponseCompleted(RawResponseCompletedEvent {

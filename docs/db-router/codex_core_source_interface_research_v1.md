@@ -598,24 +598,18 @@ cache_write_input_tokens为null表示该示例没有取得原始写入统计，�
 
 源码版本取Git SHA，文档与元数据取内容哈希。本报告没有提交到用户开发仓库；实施时应与方案一并放入docs目录纳入Git。仅有本次调研快照不等于完成生产开发环境和模型联调。
 
-## 17. 用户实机复核与实施差异（2026-10-23）
+## 17. 用户实机复核与实现审查（2026-10-23）
 
-本节追加实际环境证据，不追溯改写第2、13、15、16节的历史调研记录。当前源码位于 /home/marsloving/projects/codex，origin为https://github.com/openai/codex.git，HEAD=e18a20d6eb6f5ede32a69fb56e3fe276d5e9d914（2026-10-20）。本地不存在第2节61f34c35对象；不能将历史核验视为当前版本已全部验证。
+前文保留固定61f34c35提交的历史调研证据；本次实际实现基于本地e18a20d6eb6f5ede32a69fb56e3fe276d5e9d914，Rust为1.95.0。独立worktree位于/home/marsloving/projects/codex-db-router，分支feature/db-router，原仓库events.jsonl保持原样。
 
-已逐项查看本地app-server/src/extensions.rs、ext/extension-api/src/contributors.rs及contributors/turn_input.rs、context-fragments/src/fragment.rs和additional_context.rs，并检索core/src/session/turn.rs。TurnInputContributor、thread_extensions、专用片段接口与通用片段1000 Token截断在本地版本中存在，可沿用扩展设计。当前工具链为1.95.0，不能使用历史快照的1.99.1准备本地构建。其他源码结论仍需随实施核对，不宣称已编译。
+已在ext/db-router实现专用上下文片段、字典元数据装载、固定模型HTTP客户端、严格概率校验及一层扩展。app-server注册已有TurnInputContributor及ToolContributor；core的实验工具路由仅纳入db_query/db_schema，保留Codex自身Code Mode包装。配置分为enabled和routing_enabled，已更新强类型及生成Schema。
 
-本地仓库有原有未跟踪events.jsonl，应保持原样。后续使用独立worktree与功能分支，本轮未改功能源码。
+SQL执行器直接复用锁定的libsqlite3-sys 0.37，使用SQLite authorizer、只读URI预附加库、单语句检查、参数绑定、进度回调中断、行数和完整JSON字节预算。工具状态按线程与回合隔离；补结构成功返回后才扩展允许集合，并保留与已有表的关联。单次初始化缓存成功及失败，稳定幂等键用于同一输入及重试。
 
-当前Docker检查失败，沙箱外docker version仍报需启用WSL集成，/var/run/docker.sock与/mnt/wsl/docker-desktop不存在。因此容器内标记、退出码7、挂载、编译与运行均未通过，必须在恢复集成后继续，不能把Docker客户端占位命令存在当作引擎可用。
+实际运行补充：0.0.0占位版本请求的模型列表不含gpt-6.1-sol，实际生成被拒绝；同鉴权的0.163.0/0.164.0列表包含它。明确标识为0.163.0-db-router.1后，沿用原主模型调用链及ChatGPT登录已经成功生成和执行SQL。运行包同时需要codex-code-mode-host。其V8 sandbox构建产物应按.github/actions/setup-rusty-v8/action.yml从OpenAI Codex官方发布获取，并通过third_party/v8可信清单核验，不能只依赖rusty_v8默认的无sandbox发布资产。
 
-本次只读复跑数据验证全部通过，结构和业务数据规模与本报告一致。Sqwish官方OpenAPI重新下载SHA-256=d81415e1eb8e2e9b4a68da2a1f85200adcb1a834ff1d225e9290d19c6d77847b，DecideRequest仍允许1–128项、fallback=none及temperature=1；未调用付费模型。第一版拟显式temperature=1，严格大于0.8规则不变。
+缓存观测进一步核实：原始usage已在ResponseUsageMetadata.metadata保留，但普通rollout策略不持久化RawResponseCompleted。实现只在显式数据库实验模式记录原始usage，不必新增TokenUsage协议字段；宿主评估器据此区分unknown和0，按response_id去重，并记录重连等未知用量通知。该方式保留主模型鉴权和请求序列化。
 
-补充实施约束详见技术方案第13节：隔离模型可见目录与benchmark答案，关闭实验中可绕过SQL工具的其他能力；固定重试、超时、结果比较和回退口径；普通输入计费扣除缓存读取与缓存写入，不能重复计算写缓存费用。官方缓存依据：https://developers.openai.com/api/docs/guides/prompt-caching 。
+Docker前置检查、原版和包含Code Mode host的改造版构建通过；9项Rust回归、扩展全部目标Clippy和5项统计测试通过。Sqwish已真实接受60表决策，kettei-core目录为128决策/65536输入Token；明确业务口径后的Q01 A/B查询均与参考一致。开发试跑发现零成交维度范围歧义，已保留原题并新增独立的明确口径评估版本，所有参考SQL和预期行不变。
 
-本次变更前技术方案SHA-256：0b540ca5abf8540a45190930ed4090eff3be929241040fcbfe8218d92aa77f6c。原第16节哈希继续作为历史快照标识，当前文件哈希由执行记录另行计算。
-
-
-实机状态更新：再次检查docker version已成功返回Linux客户端及Docker Desktop 4.96.0服务端，WSL集成挂载已出现。先前命令失败是当时的观测，不代表用户没有开启设置；具体瞬时原因尚未确定。沙箱内其他Docker命令访问socket被拒绝，沙箱外docker ps及镜像列表已通过，现有容器为空。已从本地e18a20d6提交建立独立worktree /home/marsloving/projects/codex-db-router，开发分支feature/db-router，原目录events.jsonl保持原样。后续容器、挂载及构建以执行日志为准。
-
-
-容器实施进展：专用开发镜像codex-db-router-dev:rust-1.95.0已构建，专用容器同名；以UID/GID 1001运行。docker-check.json记录引擎、stdout/stderr、退出码7、双向挂载与/data只读属性全部通过，容器rustc实际为1.95.0，三个SQLite各20表可读。原版CLI构建进行中，尚未通过编译和启动；本次未改功能源码、未调用付费推理。首个本地测试基础提交为ccb6846179，作者使用用户提供的姓名与邮箱，没有修改全局Git配置。
+正式15题重复对照另存suite报告，尚不由单题断言整体收益。首版仅验收新线程独立问题，多轮/resume、生产授权、任意大目录的精确剩余窗口预检及服务器迁移不在当前已通过项中。当前配置和可重复命令见项目db-router/README.md。

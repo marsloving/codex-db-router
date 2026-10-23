@@ -1,0 +1,27 @@
+[package]
+name = "codex-db-router"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+[lints]
+workspace = true
+[dependencies]
+anyhow = { workspace = true }
+codex-config = { workspace = true }
+codex-context-fragments = { workspace = true }
+codex-extension-api = { workspace = true }
+codex-http-client = { workspace = true }
+codex-protocol = { workspace = true }
+codex-tools = { workspace = true }
+futures = { workspace = true }
+httpdate = "1"
+libsqlite3-sys = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+tokio = { workspace = true, features = ["rt", "time", "sync"] }
+url = { workspace = true }
+uuid = { workspace = true, features = ["v4"] }
+
+[dev-dependencies]
+wiremock = { workspace = true }

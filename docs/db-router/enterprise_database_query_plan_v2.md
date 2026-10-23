@@ -37,7 +37,7 @@
 
 ### 3.1 两套CLI的角色与已知环境
 
-用户当前使用Windows＋WSL＋Docker，WSL已安装Codex CLI。该CLI是开发助手，用于修改另外下载的Codex开源项目；它不修改正在运行的自身安装文件。2026-10-23实机核验：已有独立源码 /home/marsloving/projects/codex，HEAD为e18a20d6eb6f5ede32a69fb56e3fe276d5e9d914，Ubuntu 24.04.5 LTS。Docker Desktop的WSL集成当前不可用，尚不能连接引擎。
+用户当前使用Windows＋WSL＋Docker，WSL已安装Codex CLI。该CLI是开发助手，用于修改另外下载的Codex开源项目；它不修改正在运行的自身安装文件。2026-10-23实机核验：已有独立源码 /home/marsloving/projects/codex，HEAD为e18a20d6eb6f5ede32a69fb56e3fe276d5e9d914，Ubuntu 24.04.5 LTS。Docker Desktop 4.96.0已通过引擎、容器执行及挂载验证。
 
 | 对象 | 位置 | 职责 | 启动方式 |
 |---|---|---|---|
@@ -83,7 +83,7 @@ flowchart TD
 
 ### 3.3 首要检查：开发用CLI能否驱动Docker
 
-正式改代码前，先让WSL内的开发用Codex执行下列检查，而不只是用户自己在普通终端手工执行成功。2026-10-23已在当前开发助手实际WSL环境执行docker version和docker ps，均失败；沙箱外复查docker version仍失败。/var/run/docker.sock及/mnt/wsl/docker-desktop不存在，需恢复Docker Desktop的WSL集成后继续容器检查。
+正式改代码前，先让WSL内的开发用Codex执行下列检查，而不只是用户自己在普通终端手工执行成功。2026-10-23已通过实际开发助手环境的引擎连接、容器stdout/stderr、退出码7及双向挂载检查。早期检查曾暂未见WSL挂载，后续已恢复；该早期观测不能用于判断用户是否启用过集成设置。
 
 1. 在开发用CLI的命令执行能力中运行docker version，确认能连接服务端。
 2. 运行docker ps，查看已有运行中容器。
@@ -431,7 +431,7 @@ Codex接入是前置工作：先确认现有主模型调用链路，跑通数据
 
 ## 10. Git版本控制与改动管理
 
-修改Codex源码前先建立Git基线。Git管理源码、技术方案、无密钥配置样例、元数据、测试数据生成脚本和测试代码。本地已存在官方源码仓库 /home/marsloving/projects/codex，HEAD=e18a20d6eb6f5ede32a69fb56e3fe276d5e9d914；有用户原有未跟踪文件events.jsonl，应保留且不读取或提交其内容。本轮尚未创建功能分支、修改功能源码、提交或推送。
+修改Codex源码前先建立Git基线。Git管理源码、技术方案、无密钥配置样例、元数据、测试数据生成脚本和测试代码。本地已存在官方源码仓库 /home/marsloving/projects/codex，HEAD=e18a20d6eb6f5ede32a69fb56e3fe276d5e9d914；有用户原有未跟踪文件events.jsonl，应保留且不读取或提交其内容。已创建独立worktree及feature/db-router分支，完成本地测试基础提交，并实现实验扩展；实施提交以Git历史为准。
 
 ### 10.1 基线、分支和标签
 
@@ -506,9 +506,9 @@ API密钥、真实凭证、Codex登录资料、.env、敏感原始日志及临�
 ### 13.1 实施基线与前置门槛
 
 - 以本地现有e18a20d6提交作为待构建基线，不默认升级上游，不按另一个提交的行号或Rust版本改代码。该版本rust-toolchain.toml指定1.95.0，关键异步输入及工具扩展接口存在。
-- Docker检查目前失败：WSL集成目录和socket均不存在。恢复后依次验证服务端、专用容器命令与退出码、挂载读写、原版构建和启动；这些通过前不开始功能源码改造。
+- Docker前置门槛已通过：引擎、容器命令、退出码、双向挂载、原版构建及启动均已验证，功能源码改造已开始。
 - 文档和离线数据核验可先完成。保留原仓库events.jsonl；后续在独立worktree及feature/db-router分支实施，避免混入已有工作。
-- 密钥只在运行时配置，不在聊天或报告中索取密钥值。尚未验证容器主模型与Sqwish鉴权。
+- 密钥只在运行时配置，不在聊天或报告中索取密钥值。容器主模型gpt-6.1-sol与Sqwish鉴权、实际调用均已验证。
 
 ### 13.2 首版固定行为
 
@@ -535,7 +535,14 @@ API密钥、真实凭证、Codex登录资料、.env、敏感原始日志及临�
 Sqwish OpenAPI本次下载SHA-256为d81415e1eb8e2e9b4a68da2a1f85200adcb1a834ff1d225e9290d19c6d77847b，info.version仍为0.1.0。哈希变化只说明内容变化，不能据此推断接口不兼容；本轮重新核对上述请求字段，完整响应解析仍需实现测试。
 
 
-实机状态更新：再次检查docker version已成功返回Linux客户端及Docker Desktop 4.96.0服务端，WSL集成挂载已出现。先前命令失败是当时的观测，不代表用户没有开启设置；具体瞬时原因尚未确定。沙箱内其他Docker命令访问socket被拒绝，沙箱外docker ps及镜像列表已通过，现有容器为空。已从本地e18a20d6提交建立独立worktree /home/marsloving/projects/codex-db-router，开发分支feature/db-router，原目录events.jsonl保持原样。后续容器、挂载及构建以执行日志为准。
+## 14. 当前实施状态与已补齐事项（2026-10-23）
 
+独立项目已实现完整Schema基线、Sqwish批量路由、严格阈值、一层扩展、只读SQL与补结构工具。配置明确拆分enabled与routing_enabled，并已通过官方生成入口更新配置JSON Schema；完整样例见项目db-router/config.example.toml。
 
-容器实施进展：专用开发镜像codex-db-router-dev:rust-1.95.0已构建，专用容器同名；以UID/GID 1001运行。docker-check.json记录引擎、stdout/stderr、退出码7、双向挂载与/data只读属性全部通过，容器rustc实际为1.95.0，三个SQLite各20表可读。原版CLI构建进行中，尚未通过编译和启动；本次未改功能源码、未调用付费推理。首个本地测试基础提交为ccb6846179，作者使用用户提供的姓名与邮箱，没有修改全局Git配置。
+新增实机前提有两项：源码占位版本0.0.0影响服务端模型目录，改造版需明确版本标识；gpt-6.1-sol的Code Mode调用需要同版本codex-code-mode-host，且V8沙箱产物按仓库官方CI地址与可信校验清单获取。当前改造版为0.163.0-db-router.1，已保持gpt-6.1-sol、原鉴权和主模型链路成功执行真实查询。
+
+现有9项Rust回归测试、扩展全部目标Clippy、5项用量统计测试通过。每题容器不挂载源码和参考答案，只挂载运行数据、构建产物、独立配置及报告。每次响应保留原始usage并计算缓存可用性，重连失败用量保留unknown，不按0计算；主模型逐次金额无法从订阅登录中取得。
+
+开发试跑发现原题部分业务范围与输出列未明确。项目新增benchmark_eval.json，保留原始问题，补清范围；参考SQL、required_tables、expected_columns和expected_rows完全不变。正式对照冻结这一版本，模型只接收question及通用输出格式。原始题歧义试跑、模型兼容性与运行组件失败记录保留，正式实验用相同提交和构建独立记录。Q01明确口径后A/B均已通过，整体效果等待15题重复对照，不能由单题推出提速或正确率结论。
+
+当前交付范围为单题新线程原型；多轮及resume、生产授权、任意大目录的模型剩余窗口预检、未见问题泛化和服务器迁移仍待独立验收。报告入口为独立项目db-router/reports，开发过程模型用量与被测程序用量分开。

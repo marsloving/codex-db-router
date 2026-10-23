@@ -1,0 +1,25 @@
+model = "gpt-6.1-sol"
+model_reasoning_effort = "medium"
+approval_policy = "never"
+sandbox_mode = "read-only"
+web_search = "disabled"
+project_doc_max_bytes = 0
+
+[db_router]
+enabled = true
+routing_enabled = false
+metadata_path = "/data/full_schema_by_name.json"
+database_dir = "/data"
+report_dir = "/reports"
+threshold = 0.8
+temperature = 1.0
+sqwish_base_url = "https://api.sqwish.ai"
+sqwish_model = "kettei-core"
+sqwish_api_key_env = "SQWISH_API_KEY"
+route_timeout_ms = 30000
+route_max_retries = 2
+query_timeout_ms = 5000
+max_query_attempts = 3
+max_rows = 1000
+max_result_bytes = 262144
+max_schema_bytes = 262144

@@ -68,6 +68,9 @@ pub(crate) fn thread_extensions(
         turn_start_admission,
     } = dependencies;
     let mut builder = ExtensionRegistryBuilder::<Config>::with_event_sink(Arc::clone(&event_sink));
+    if let Some(db) = config.db_router.as_ref().filter(|db| db.enabled) {
+        codex_db_router::install(&mut builder, db.clone(), &http_client_factory);
+    }
     if config
         .features
         .enabled(codex_features::Feature::MultiEnvCopyFile)

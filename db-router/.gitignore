@@ -3,3 +3,4 @@ reports/*
 runtime-data/
 .env
 .cache/
+__pycache__/

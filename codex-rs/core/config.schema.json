@@ -1566,6 +1566,97 @@
       ],
       "type": "string"
     },
+    "DbRouterConfig": {
+      "additionalProperties": false,
+      "description": "Explicit single-question database experiment configuration. No credentials are serialized.",
+      "properties": {
+        "database_dir": {
+          "default": "",
+          "type": "string"
+        },
+        "enabled": {
+          "default": false,
+          "type": "boolean"
+        },
+        "max_query_attempts": {
+          "default": 3,
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "max_result_bytes": {
+          "default": 262144,
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "max_rows": {
+          "default": 1000,
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "max_schema_bytes": {
+          "default": 262144,
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "metadata_path": {
+          "default": "",
+          "type": "string"
+        },
+        "query_timeout_ms": {
+          "default": 5000,
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "report_dir": {
+          "default": null,
+          "type": "string"
+        },
+        "route_max_retries": {
+          "default": 2,
+          "format": "uint",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "route_timeout_ms": {
+          "default": 30000,
+          "format": "uint64",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "routing_enabled": {
+          "default": false,
+          "type": "boolean"
+        },
+        "sqwish_api_key_env": {
+          "default": "SQWISH_API_KEY",
+          "type": "string"
+        },
+        "sqwish_base_url": {
+          "default": "https://api.sqwish.ai",
+          "type": "string"
+        },
+        "sqwish_model": {
+          "default": "kettei-core",
+          "type": "string"
+        },
+        "temperature": {
+          "default": 1.0,
+          "format": "double",
+          "type": "number"
+        },
+        "threshold": {
+          "default": 0.8,
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
     "ExperimentalRequestUserInput": {
       "additionalProperties": false,
       "properties": {
@@ -7090,6 +7181,14 @@
     "daybreak": {
       "description": "Default Daybreak preference for new threads and non-interactive turns.",
       "type": "boolean"
+    },
+    "db_router": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/DbRouterConfig"
+        }
+      ],
+      "description": "Explicit experimental database mode; absent keeps ordinary Codex behavior."
     },
     "default_permissions": {
       "description": "Default permissions profile to apply. Names starting with `:` refer to built-in profiles; other names are resolved from the `[permissions]` table.",

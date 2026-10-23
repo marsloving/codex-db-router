@@ -63,6 +63,7 @@ members = [
     "ext/agent-message-board",
     "ext/connectors",
     "ext/extension-api",
+    "ext/db-router",
     "ext/multi-env-copy-file",
     "ext/goal",
     "ext/git-attribution",
@@ -162,7 +163,7 @@ members = [
 resolver = "2"
 
 [workspace.package]
-version = "0.0.0"
+version = "0.163.0-db-router.1"
 # Track the edition for all workspace crates in one place. Individual
 # crates can still override this value, but keeping it here means new
 # crates created with `cargo new -w ...` automatically inherit the 2024
@@ -226,6 +227,7 @@ codex-exec-server = { path = "exec-server" }
 codex-exec-server-test-support = { path = "exec-server/tests/support" }
 codex-execpolicy = { path = "execpolicy" }
 codex-extension-api = { path = "ext/extension-api" }
+codex-db-router = { path = "ext/db-router" }
 codex-extension-items = { path = "ext/items" }
 codex-multi-env-copy-file = { path = "ext/multi-env-copy-file" }
 codex-goal-extension = { path = "ext/goal" }

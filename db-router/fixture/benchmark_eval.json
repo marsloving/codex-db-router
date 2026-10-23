@@ -1,0 +1,1343 @@
+[
+  {
+    "id": "Q01",
+    "question": "2026年9月有已付款销售订单成交的各区域，销售额分别是多少（按客户所属区域，不扣退货）？只列有成交的区域，按顺序返回区域名称、销售额（分）。",
+    "sql": "SELECT r.region_name,SUM(i.line_total_cents) AS sales_cents FROM crm_sales.orders o JOIN crm_sales.order_items i ON i.order_id=o.id JOIN crm_sales.customers c ON c.id=o.customer_id JOIN crm_sales.regions r ON r.id=c.region_id WHERE o.status='paid' AND o.order_date>='2026-09-01' AND o.order_date<'2026-10-01' GROUP BY r.id,r.region_name ORDER BY r.id",
+    "required_tables": [
+      "crm_sales.orders",
+      "crm_sales.order_items",
+      "crm_sales.customers",
+      "crm_sales.regions"
+    ],
+    "note": "先选销售库，补齐客户到区域的业务关联；金额单位分",
+    "expected_columns": [
+      "region_name",
+      "sales_cents"
+    ],
+    "expected_rows": [
+      [
+        "华东",
+        28400
+      ],
+      [
+        "区域08",
+        40400
+      ],
+      [
+        "区域11",
+        46400
+      ],
+      [
+        "区域14",
+        52400
+      ]
+    ],
+    "original_question": "2026年9月各销售区域的销售额是多少（不扣退货）？",
+    "evaluation_protocol": "explicit-business-scope-v1"
+  },
+  {
+    "id": "Q02",
+    "question": "至少有一笔已付款销售订单的客户一共有多少？只返回客户数，客户不重复计数。",
+    "sql": "SELECT COUNT(*) AS customer_count FROM crm_sales.customers c WHERE EXISTS(SELECT 1 FROM crm_sales.orders o WHERE o.customer_id=c.id AND o.status='paid')",
+    "required_tables": [
+      "crm_sales.customers",
+      "crm_sales.orders"
+    ],
+    "note": "一对多客户去重；EXISTS避免重复",
+    "expected_columns": [
+      "customer_count"
+    ],
+    "expected_rows": [
+      [
+        12
+      ]
+    ],
+    "original_question": "有未取消订单的客户一共有多少？",
+    "evaluation_protocol": "explicit-business-scope-v1"
+  },
+  {
+    "id": "Q03",
+    "question": "列出从未有过任何销售订单的客户编码；取消订单也算曾经存在过订单。只返回客户编码。",
+    "sql": "SELECT c.customer_code FROM crm_sales.customers c WHERE NOT EXISTS(SELECT 1 FROM crm_sales.orders o WHERE o.customer_id=c.id) ORDER BY c.customer_code",
+    "required_tables": [
+      "crm_sales.customers",
+      "crm_sales.orders"
+    ],
+    "note": "保留无子记录客户",
+    "expected_columns": [
+      "customer_code"
+    ],
+    "expected_rows": [
+      [
+        "C016"
+      ],
+      [
+        "C017"
+      ],
+      [
+        "C018"
+      ],
+      [
+        "C019"
+      ],
+      [
+        "C020"
+      ],
+      [
+        "C021"
+      ],
+      [
+        "C022"
+      ],
+      [
+        "C023"
+      ],
+      [
+        "C024"
+      ],
+      [
+        "C025"
+      ],
+      [
+        "C026"
+      ],
+      [
+        "C027"
+      ],
+      [
+        "C028"
+      ],
+      [
+        "C029"
+      ],
+      [
+        "C030"
+      ]
+    ],
+    "original_question": "列出没有任何订单的客户编码。",
+    "evaluation_protocol": "explicit-business-scope-v1"
+  },
+  {
+    "id": "Q04",
+    "question": "2026年9月有已付款销售订单成交的各商品，成交数量和销售额分别是多少？不扣退货，不重复扣减成交金额中已经体现的折扣。只列有成交的商品，按顺序返回SKU、成交数量、销售额（分）。",
+    "sql": "SELECT p.sku,SUM(i.quantity) AS quantity,SUM(i.line_total_cents) AS sales_cents FROM crm_sales.order_items i JOIN crm_sales.orders o ON o.id=i.order_id JOIN crm_sales.products p ON p.id=i.product_id WHERE o.status='paid' AND o.order_date>='2026-09-01' AND o.order_date<'2026-10-01' GROUP BY p.sku ORDER BY p.sku",
+    "required_tables": [
+      "crm_sales.order_items",
+      "crm_sales.orders",
+      "crm_sales.products"
+    ],
+    "note": "区分商品主档与ERP物料",
+    "expected_columns": [
+      "sku",
+      "quantity",
+      "sales_cents"
+    ],
+    "expected_rows": [
+      [
+        "SKU001",
+        4,
+        19400
+      ],
+      [
+        "SKU003",
+        6,
+        13800
+      ],
+      [
+        "SKU004",
+        4,
+        14600
+      ],
+      [
+        "SKU006",
+        6,
+        30600
+      ],
+      [
+        "SKU007",
+        4,
+        15800
+      ],
+      [
+        "SKU012",
+        6,
+        28200
+      ],
+      [
+        "SKU013",
+        4,
+        24200
+      ],
+      [
+        "SKU015",
+        6,
+        21000
+      ]
+    ],
+    "original_question": "2026年9月各商品成交数量和销售额是多少？",
+    "evaluation_protocol": "explicit-business-scope-v1"
+  },
+  {
+    "id": "Q05",
+    "question": "列出全部供应商的采购订单数量和采购总金额，所有订单状态都计入；没有采购订单的供应商显示0。按顺序返回供应商编码、订单数、采购总金额（分）。",
+    "sql": "SELECT s.supplier_code,COUNT(p.id) AS order_count,COALESCE(SUM(p.total_cents),0) AS total_cents FROM erp_supply.suppliers s LEFT JOIN erp_supply.purchase_orders p ON p.supplier_id=s.id GROUP BY s.id ORDER BY s.id",
+    "required_tables": [
+      "erp_supply.suppliers",
+      "erp_supply.purchase_orders"
+    ],
+    "note": "采购口径；不能选销售订单",
+    "expected_columns": [
+      "supplier_code",
+      "order_count",
+      "total_cents"
+    ],
+    "expected_rows": [
+      [
+        "S001",
+        2,
+        4800
+      ],
+      [
+        "S002",
+        2,
+        9000
+      ],
+      [
+        "S003",
+        2,
+        13600
+      ],
+      [
+        "S004",
+        2,
+        13000
+      ],
+      [
+        "S005",
+        2,
+        6000
+      ],
+      [
+        "S006",
+        2,
+        11000
+      ],
+      [
+        "S007",
+        2,
+        16400
+      ],
+      [
+        "S008",
+        2,
+        15000
+      ],
+      [
+        "S009",
+        2,
+        7200
+      ],
+      [
+        "S010",
+        2,
+        13000
+      ],
+      [
+        "S011",
+        2,
+        19200
+      ],
+      [
+        "S012",
+        2,
+        17000
+      ],
+      [
+        "S013",
+        2,
+        8400
+      ],
+      [
+        "S014",
+        2,
+        15000
+      ],
+      [
+        "S015",
+        2,
+        22000
+      ],
+      [
+        "S016",
+        0,
+        0
+      ],
+      [
+        "S017",
+        0,
+        0
+      ],
+      [
+        "S018",
+        0,
+        0
+      ],
+      [
+        "S019",
+        0,
+        0
+      ],
+      [
+        "S020",
+        0,
+        0
+      ],
+      [
+        "S021",
+        0,
+        0
+      ],
+      [
+        "S022",
+        0,
+        0
+      ],
+      [
+        "S023",
+        0,
+        0
+      ],
+      [
+        "S024",
+        0,
+        0
+      ],
+      [
+        "S025",
+        0,
+        0
+      ],
+      [
+        "S026",
+        0,
+        0
+      ],
+      [
+        "S027",
+        0,
+        0
+      ],
+      [
+        "S028",
+        0,
+        0
+      ],
+      [
+        "S029",
+        0,
+        0
+      ],
+      [
+        "S030",
+        0,
+        0
+      ]
+    ],
+    "original_question": "各供应商有多少采购订单、采购总额多少？",
+    "evaluation_protocol": "explicit-business-scope-v1"
+  },
+  {
+    "id": "Q06",
+    "question": "对存在当前库存快照记录的仓库，汇总全部物料的可用库存总件数；可用量为现存量减预留量。按顺序返回仓库编码、可用库存总件数。",
+    "sql": "SELECT w.warehouse_code,SUM(b.on_hand_quantity-b.reserved_quantity) AS available_quantity FROM erp_supply.inventory_balances b JOIN erp_supply.warehouses w ON w.id=b.warehouse_id GROUP BY w.id ORDER BY w.id",
+    "required_tables": [
+      "erp_supply.inventory_balances",
+      "erp_supply.warehouses"
+    ],
+    "note": "用余额快照，不用流水累计",
+    "expected_columns": [
+      "warehouse_code",
+      "available_quantity"
+    ],
+    "expected_rows": [
+      [
+        "WAREHOUSES-0001",
+        110
+      ],
+      [
+        "WAREHOUSES-0002",
+        110
+      ],
+      [
+        "WAREHOUSES-0003",
+        110
+      ],
+      [
+        "WAREHOUSES-0004",
+        110
+      ],
+      [
+        "WAREHOUSES-0005",
+        120
+      ],
+      [
+        "WAREHOUSES-0006",
+        120
+      ],
+      [
+        "WAREHOUSES-0007",
+        120
+      ],
+      [
+        "WAREHOUSES-0008",
+        120
+      ],
+      [
+        "WAREHOUSES-0009",
+        120
+      ],
+      [
+        "WAREHOUSES-0010",
+        130
+      ],
+      [
+        "WAREHOUSES-0011",
+        130
+      ],
+      [
+        "WAREHOUSES-0012",
+        130
+      ],
+      [
+        "WAREHOUSES-0013",
+        130
+      ],
+      [
+        "WAREHOUSES-0014",
+        130
+      ],
+      [
+        "WAREHOUSES-0015",
+        140
+      ]
+    ],
+    "original_question": "各仓库当前可用库存总件数是多少？",
+    "evaluation_protocol": "explicit-business-scope-v1"
+  },
+  {
+    "id": "Q07",
+    "question": "2026年9月发生出入库的各物料，净变动多少件？按已记录的带正负号变动数量汇总，不再次给出库数量取负。只列有变动记录的物料，按顺序返回物料编码、净变动件数。",
+    "sql": "SELECT i.item_code,SUM(m.quantity) AS net_quantity FROM erp_supply.inventory_movements m JOIN erp_supply.items i ON i.id=m.item_id WHERE m.movement_on>='2026-09-01' AND m.movement_on<'2026-10-01' GROUP BY i.item_code ORDER BY i.item_code",
+    "required_tables": [
+      "erp_supply.inventory_movements",
+      "erp_supply.items"
+    ],
+    "note": "数量已有符号，不能再次取反",
+    "expected_columns": [
+      "item_code",
+      "net_quantity"
+    ],
+    "expected_rows": [
+      [
+        "SKU002",
+        30
+      ],
+      [
+        "SKU005",
+        -30
+      ],
+      [
+        "SKU008",
+        30
+      ],
+      [
+        "SKU011",
+        -30
+      ],
+      [
+        "SKU014",
+        30
+      ]
+    ],
+    "original_question": "2026年9月各物料净出入库变动多少件？",
+    "evaluation_protocol": "explicit-business-scope-v1"
+  },
+  {
+    "id": "Q08",
+    "question": "在2026-10-20应收快照中，统计到期日在2026-10-20之前且余额大于0的应收项，各客户逾期未收款合计多少？只列有这些应收项的客户，按顺序返回客户编码、逾期金额（分）。",
+    "sql": "SELECT c.customer_code,SUM(r.outstanding_cents) AS overdue_cents FROM finance.receivables r JOIN finance.customers c ON c.id=r.customer_id WHERE r.snapshot_on='2026-10-20' AND r.due_on<'2026-10-20' AND r.outstanding_cents>0 GROUP BY c.customer_code ORDER BY c.customer_code",
+    "required_tables": [
+      "finance.receivables",
+      "finance.customers"
+    ],
+    "note": "财务客户ID，不是CRM客户ID",
+    "expected_columns": [
+      "customer_code",
+      "overdue_cents"
+    ],
+    "expected_rows": [
+      [
+        "C001",
+        10978
+      ],
+      [
+        "C002",
+        11882
+      ],
+      [
+        "C003",
+        12786
+      ],
+      [
+        "C004",
+        13690
+      ],
+      [
+        "C006",
+        15498
+      ],
+      [
+        "C007",
+        16402
+      ],
+      [
+        "C008",
+        17306
+      ],
+      [
+        "C009",
+        18210
+      ],
+      [
+        "C011",
+        20018
+      ],
+      [
+        "C012",
+        20922
+      ],
+      [
+        "C013",
+        21826
+      ],
+      [
+        "C014",
+        22730
+      ]
+    ],
+    "original_question": "截至2026-10-20，各客户逾期未收款多少？",
+    "evaluation_protocol": "explicit-business-scope-v1"
+  },
+  {
+    "id": "Q09",
+    "question": "2026年9月按收款日期统计，已入账（posted）的实际收款总额是多少？只返回总金额（分），不按分摊行重复累加收款金额。",
+    "sql": "SELECT COALESCE(SUM(amount_cents),0) AS received_cents FROM finance.receipts WHERE status='posted' AND received_on>='2026-09-01' AND received_on<'2026-10-01'",
+    "required_tables": [
+      "finance.receipts"
+    ],
+    "note": "收款不是销售额或开票额",
+    "expected_columns": [
+      "received_cents"
+    ],
+    "expected_rows": [
+      [
+        4000
+      ]
+    ],
+    "original_question": "2026年9月实际收款总额是多少？",
+    "evaluation_protocol": "explicit-business-scope-v1"
+  },
+  {
+    "id": "Q10",
+    "question": "列出至少有一笔已付款销售订单的CRM客户名称及未收款总额；未收款使用2026-10-20应收快照，无欠款显示0。按顺序返回客户编码、客户名称、未收款总额（分）。",
+    "sql": "WITH ar AS (SELECT customer_id,SUM(outstanding_cents) AS amount FROM finance.receivables WHERE snapshot_on='2026-10-20' GROUP BY customer_id) SELECT c.customer_code,c.customer_name,COALESCE(ar.amount,0) AS outstanding_cents FROM crm_sales.customers c LEFT JOIN finance.customers f ON f.customer_code=c.customer_code LEFT JOIN ar ON ar.customer_id=f.id WHERE EXISTS(SELECT 1 FROM crm_sales.orders o WHERE o.customer_id=c.id AND o.status='paid') ORDER BY c.customer_code",
+    "required_tables": [
+      "crm_sales.customers",
+      "crm_sales.orders",
+      "finance.customers",
+      "finance.receivables"
+    ],
+    "note": "跨库按customer_code映射，先汇总余额避免与订单交叉放大",
+    "expected_columns": [
+      "customer_code",
+      "customer_name",
+      "outstanding_cents"
+    ],
+    "expected_rows": [
+      [
+        "C001",
+        "客户主档-customer_name-01",
+        10978
+      ],
+      [
+        "C002",
+        "客户主档-customer_name-02",
+        11882
+      ],
+      [
+        "C003",
+        "客户主档-customer_name-03",
+        12786
+      ],
+      [
+        "C004",
+        "客户主档-customer_name-04",
+        13690
+      ],
+      [
+        "C006",
+        "客户主档-customer_name-06",
+        15498
+      ],
+      [
+        "C007",
+        "客户主档-customer_name-07",
+        16402
+      ],
+      [
+        "C008",
+        "客户主档-customer_name-08",
+        17306
+      ],
+      [
+        "C009",
+        "客户主档-customer_name-09",
+        18210
+      ],
+      [
+        "C011",
+        "客户主档-customer_name-11",
+        20018
+      ],
+      [
+        "C012",
+        "客户主档-customer_name-12",
+        20922
+      ],
+      [
+        "C013",
+        "客户主档-customer_name-13",
+        21826
+      ],
+      [
+        "C014",
+        "客户主档-customer_name-14",
+        22730
+      ]
+    ],
+    "original_question": "列出有未取消订单的CRM客户名称及其未收款总额，没欠款显示0。",
+    "evaluation_protocol": "explicit-business-scope-v1"
+  },
+  {
+    "id": "Q11",
+    "question": "列出全部销售产品对应的库存可用总量，汇总全部仓库；无库存物料匹配或无库存记录时显示0。按顺序返回SKU、产品名称、可用件数。",
+    "sql": "WITH stock AS(SELECT item_id,SUM(on_hand_quantity-reserved_quantity) AS available FROM erp_supply.inventory_balances GROUP BY item_id) SELECT p.sku,p.product_name,COALESCE(s.available,0) AS available_quantity FROM crm_sales.products p LEFT JOIN erp_supply.items i ON i.item_code=p.sku LEFT JOIN stock s ON s.item_id=i.id ORDER BY p.sku",
+    "required_tables": [
+      "crm_sales.products",
+      "erp_supply.items",
+      "erp_supply.inventory_balances"
+    ],
+    "note": "跨库SKU映射",
+    "expected_columns": [
+      "sku",
+      "product_name",
+      "available_quantity"
+    ],
+    "expected_rows": [
+      [
+        "SKU001",
+        "销售产品-product_name-01",
+        110
+      ],
+      [
+        "SKU002",
+        "销售产品-product_name-02",
+        110
+      ],
+      [
+        "SKU003",
+        "销售产品-product_name-03",
+        110
+      ],
+      [
+        "SKU004",
+        "销售产品-product_name-04",
+        110
+      ],
+      [
+        "SKU005",
+        "销售产品-product_name-05",
+        120
+      ],
+      [
+        "SKU006",
+        "销售产品-product_name-06",
+        120
+      ],
+      [
+        "SKU007",
+        "销售产品-product_name-07",
+        120
+      ],
+      [
+        "SKU008",
+        "销售产品-product_name-08",
+        120
+      ],
+      [
+        "SKU009",
+        "销售产品-product_name-09",
+        120
+      ],
+      [
+        "SKU010",
+        "销售产品-product_name-10",
+        130
+      ],
+      [
+        "SKU011",
+        "销售产品-product_name-11",
+        130
+      ],
+      [
+        "SKU012",
+        "销售产品-product_name-12",
+        130
+      ],
+      [
+        "SKU013",
+        "销售产品-product_name-13",
+        130
+      ],
+      [
+        "SKU014",
+        "销售产品-product_name-14",
+        130
+      ],
+      [
+        "SKU015",
+        "销售产品-product_name-15",
+        140
+      ],
+      [
+        "SKU016",
+        "销售产品-product_name-16",
+        0
+      ],
+      [
+        "SKU017",
+        "销售产品-product_name-17",
+        0
+      ],
+      [
+        "SKU018",
+        "销售产品-product_name-18",
+        0
+      ],
+      [
+        "SKU019",
+        "销售产品-product_name-19",
+        0
+      ],
+      [
+        "SKU020",
+        "销售产品-product_name-20",
+        0
+      ],
+      [
+        "SKU021",
+        "销售产品-product_name-21",
+        0
+      ],
+      [
+        "SKU022",
+        "销售产品-product_name-22",
+        0
+      ],
+      [
+        "SKU023",
+        "销售产品-product_name-23",
+        0
+      ],
+      [
+        "SKU024",
+        "销售产品-product_name-24",
+        0
+      ],
+      [
+        "SKU025",
+        "销售产品-product_name-25",
+        0
+      ],
+      [
+        "SKU026",
+        "销售产品-product_name-26",
+        0
+      ],
+      [
+        "SKU027",
+        "销售产品-product_name-27",
+        0
+      ],
+      [
+        "SKU028",
+        "销售产品-product_name-28",
+        0
+      ],
+      [
+        "SKU029",
+        "销售产品-product_name-29",
+        0
+      ],
+      [
+        "SKU030",
+        "销售产品-product_name-30",
+        0
+      ]
+    ],
+    "original_question": "各销售产品对应的库存可用量是多少，没库存显示0？",
+    "evaluation_protocol": "explicit-business-scope-v1"
+  },
+  {
+    "id": "Q12",
+    "question": "列出每张调拨单的调出和调入仓库名称。按顺序只返回调拨单号、调出仓库名称、调入仓库名称。",
+    "sql": "SELECT t.transfer_no,a.warehouse_name AS from_warehouse,b.warehouse_name AS to_warehouse FROM erp_supply.stock_transfers t JOIN erp_supply.warehouses a ON a.id=t.from_warehouse_id JOIN erp_supply.warehouses b ON b.id=t.to_warehouse_id ORDER BY t.id",
+    "required_tables": [
+      "erp_supply.stock_transfers",
+      "erp_supply.warehouses"
+    ],
+    "note": "同一张父表两种角色，需使用别名",
+    "expected_columns": [
+      "transfer_no",
+      "from_warehouse",
+      "to_warehouse"
+    ],
+    "expected_rows": [
+      [
+        "STOCK_TRANSFERS-0001",
+        "仓库-warehouse_name-01",
+        "仓库-warehouse_name-02"
+      ],
+      [
+        "STOCK_TRANSFERS-0002",
+        "仓库-warehouse_name-02",
+        "仓库-warehouse_name-03"
+      ],
+      [
+        "STOCK_TRANSFERS-0003",
+        "仓库-warehouse_name-03",
+        "仓库-warehouse_name-04"
+      ],
+      [
+        "STOCK_TRANSFERS-0004",
+        "仓库-warehouse_name-04",
+        "仓库-warehouse_name-05"
+      ],
+      [
+        "STOCK_TRANSFERS-0005",
+        "仓库-warehouse_name-05",
+        "仓库-warehouse_name-06"
+      ],
+      [
+        "STOCK_TRANSFERS-0006",
+        "仓库-warehouse_name-06",
+        "仓库-warehouse_name-07"
+      ],
+      [
+        "STOCK_TRANSFERS-0007",
+        "仓库-warehouse_name-07",
+        "仓库-warehouse_name-08"
+      ],
+      [
+        "STOCK_TRANSFERS-0008",
+        "仓库-warehouse_name-08",
+        "仓库-warehouse_name-09"
+      ],
+      [
+        "STOCK_TRANSFERS-0009",
+        "仓库-warehouse_name-09",
+        "仓库-warehouse_name-10"
+      ],
+      [
+        "STOCK_TRANSFERS-0010",
+        "仓库-warehouse_name-10",
+        "仓库-warehouse_name-11"
+      ],
+      [
+        "STOCK_TRANSFERS-0011",
+        "仓库-warehouse_name-11",
+        "仓库-warehouse_name-12"
+      ],
+      [
+        "STOCK_TRANSFERS-0012",
+        "仓库-warehouse_name-12",
+        "仓库-warehouse_name-13"
+      ],
+      [
+        "STOCK_TRANSFERS-0013",
+        "仓库-warehouse_name-13",
+        "仓库-warehouse_name-14"
+      ],
+      [
+        "STOCK_TRANSFERS-0014",
+        "仓库-warehouse_name-14",
+        "仓库-warehouse_name-15"
+      ],
+      [
+        "STOCK_TRANSFERS-0015",
+        "仓库-warehouse_name-15",
+        "仓库-warehouse_name-16"
+      ],
+      [
+        "STOCK_TRANSFERS-0016",
+        "仓库-warehouse_name-01",
+        "仓库-warehouse_name-17"
+      ],
+      [
+        "STOCK_TRANSFERS-0017",
+        "仓库-warehouse_name-02",
+        "仓库-warehouse_name-18"
+      ],
+      [
+        "STOCK_TRANSFERS-0018",
+        "仓库-warehouse_name-03",
+        "仓库-warehouse_name-19"
+      ],
+      [
+        "STOCK_TRANSFERS-0019",
+        "仓库-warehouse_name-04",
+        "仓库-warehouse_name-20"
+      ],
+      [
+        "STOCK_TRANSFERS-0020",
+        "仓库-warehouse_name-05",
+        "仓库-warehouse_name-21"
+      ],
+      [
+        "STOCK_TRANSFERS-0021",
+        "仓库-warehouse_name-06",
+        "仓库-warehouse_name-22"
+      ],
+      [
+        "STOCK_TRANSFERS-0022",
+        "仓库-warehouse_name-07",
+        "仓库-warehouse_name-23"
+      ],
+      [
+        "STOCK_TRANSFERS-0023",
+        "仓库-warehouse_name-08",
+        "仓库-warehouse_name-24"
+      ],
+      [
+        "STOCK_TRANSFERS-0024",
+        "仓库-warehouse_name-09",
+        "仓库-warehouse_name-25"
+      ],
+      [
+        "STOCK_TRANSFERS-0025",
+        "仓库-warehouse_name-10",
+        "仓库-warehouse_name-26"
+      ],
+      [
+        "STOCK_TRANSFERS-0026",
+        "仓库-warehouse_name-11",
+        "仓库-warehouse_name-27"
+      ],
+      [
+        "STOCK_TRANSFERS-0027",
+        "仓库-warehouse_name-12",
+        "仓库-warehouse_name-28"
+      ],
+      [
+        "STOCK_TRANSFERS-0028",
+        "仓库-warehouse_name-13",
+        "仓库-warehouse_name-29"
+      ],
+      [
+        "STOCK_TRANSFERS-0029",
+        "仓库-warehouse_name-14",
+        "仓库-warehouse_name-30"
+      ],
+      [
+        "STOCK_TRANSFERS-0030",
+        "仓库-warehouse_name-15",
+        "仓库-warehouse_name-01"
+      ]
+    ],
+    "original_question": "列出调拨单号、调出仓库及调入仓库名称。",
+    "evaluation_protocol": "explicit-business-scope-v1"
+  },
+  {
+    "id": "Q13",
+    "question": "对全部会计凭证汇总借方与贷方金额，不按凭证状态排除记录；没有分录时显示0。按顺序只返回凭证号、借方总额（分）、贷方总额（分），是否平衡放在文字解释中。",
+    "sql": "SELECT e.entry_no,COALESCE(SUM(l.debit_cents),0) AS debit_cents,COALESCE(SUM(l.credit_cents),0) AS credit_cents FROM finance.journal_entries e LEFT JOIN finance.journal_lines l ON l.entry_id=e.id GROUP BY e.id ORDER BY e.id",
+    "required_tables": [
+      "finance.journal_entries",
+      "finance.journal_lines"
+    ],
+    "note": "一对多分录聚合",
+    "expected_columns": [
+      "entry_no",
+      "debit_cents",
+      "credit_cents"
+    ],
+    "expected_rows": [
+      [
+        "JOURNAL_ENTRIES-0001",
+        1000,
+        1000
+      ],
+      [
+        "JOURNAL_ENTRIES-0002",
+        2000,
+        2000
+      ],
+      [
+        "JOURNAL_ENTRIES-0003",
+        3000,
+        3000
+      ],
+      [
+        "JOURNAL_ENTRIES-0004",
+        4000,
+        4000
+      ],
+      [
+        "JOURNAL_ENTRIES-0005",
+        5000,
+        5000
+      ],
+      [
+        "JOURNAL_ENTRIES-0006",
+        6000,
+        6000
+      ],
+      [
+        "JOURNAL_ENTRIES-0007",
+        7000,
+        7000
+      ],
+      [
+        "JOURNAL_ENTRIES-0008",
+        8000,
+        8000
+      ],
+      [
+        "JOURNAL_ENTRIES-0009",
+        9000,
+        9000
+      ],
+      [
+        "JOURNAL_ENTRIES-0010",
+        10000,
+        10000
+      ],
+      [
+        "JOURNAL_ENTRIES-0011",
+        11000,
+        11000
+      ],
+      [
+        "JOURNAL_ENTRIES-0012",
+        12000,
+        12000
+      ],
+      [
+        "JOURNAL_ENTRIES-0013",
+        13000,
+        13000
+      ],
+      [
+        "JOURNAL_ENTRIES-0014",
+        14000,
+        14000
+      ],
+      [
+        "JOURNAL_ENTRIES-0015",
+        15000,
+        15000
+      ],
+      [
+        "JOURNAL_ENTRIES-0016",
+        16000,
+        16000
+      ],
+      [
+        "JOURNAL_ENTRIES-0017",
+        17000,
+        17000
+      ],
+      [
+        "JOURNAL_ENTRIES-0018",
+        18000,
+        18000
+      ],
+      [
+        "JOURNAL_ENTRIES-0019",
+        19000,
+        19000
+      ],
+      [
+        "JOURNAL_ENTRIES-0020",
+        20000,
+        20000
+      ],
+      [
+        "JOURNAL_ENTRIES-0021",
+        21000,
+        21000
+      ],
+      [
+        "JOURNAL_ENTRIES-0022",
+        22000,
+        22000
+      ],
+      [
+        "JOURNAL_ENTRIES-0023",
+        23000,
+        23000
+      ],
+      [
+        "JOURNAL_ENTRIES-0024",
+        24000,
+        24000
+      ],
+      [
+        "JOURNAL_ENTRIES-0025",
+        25000,
+        25000
+      ],
+      [
+        "JOURNAL_ENTRIES-0026",
+        26000,
+        26000
+      ],
+      [
+        "JOURNAL_ENTRIES-0027",
+        27000,
+        27000
+      ],
+      [
+        "JOURNAL_ENTRIES-0028",
+        28000,
+        28000
+      ],
+      [
+        "JOURNAL_ENTRIES-0029",
+        29000,
+        29000
+      ],
+      [
+        "JOURNAL_ENTRIES-0030",
+        30000,
+        30000
+      ]
+    ],
+    "original_question": "各会计凭证借方总额与贷方总额是否平衡？",
+    "evaluation_protocol": "explicit-business-scope-v1"
+  },
+  {
+    "id": "Q14",
+    "question": "列出全部CRM客户，分别汇总其已付款销售订单总额和已开具（issued）发票含税额，避免一对多关联重复累计；无订单或无发票时显示0。按顺序返回客户编码、订单总额（分）、发票含税额（分）。",
+    "sql": "WITH so AS(SELECT customer_id,SUM(total_cents) AS total FROM crm_sales.orders WHERE status='paid' GROUP BY customer_id), inv AS(SELECT customer_id,SUM(gross_cents) AS total FROM finance.invoices WHERE status='issued' GROUP BY customer_id) SELECT c.customer_code,COALESCE(so.total,0) AS order_cents,COALESCE(inv.total,0) AS invoiced_cents FROM crm_sales.customers c LEFT JOIN so ON so.customer_id=c.id LEFT JOIN finance.customers f ON f.customer_code=c.customer_code LEFT JOIN inv ON inv.customer_id=f.id ORDER BY c.customer_code",
+    "required_tables": [
+      "crm_sales.customers",
+      "crm_sales.orders",
+      "finance.customers",
+      "finance.invoices"
+    ],
+    "note": "两个一对多子表分别聚合，订单与发票不是相同口径",
+    "expected_columns": [
+      "customer_code",
+      "order_cents",
+      "invoiced_cents"
+    ],
+    "expected_rows": [
+      [
+        "C001",
+        26400,
+        11978
+      ],
+      [
+        "C002",
+        28400,
+        12882
+      ],
+      [
+        "C003",
+        30400,
+        13786
+      ],
+      [
+        "C004",
+        32400,
+        14690
+      ],
+      [
+        "C005",
+        0,
+        0
+      ],
+      [
+        "C006",
+        36400,
+        16498
+      ],
+      [
+        "C007",
+        38400,
+        17402
+      ],
+      [
+        "C008",
+        40400,
+        18306
+      ],
+      [
+        "C009",
+        42400,
+        19210
+      ],
+      [
+        "C010",
+        0,
+        0
+      ],
+      [
+        "C011",
+        46400,
+        21018
+      ],
+      [
+        "C012",
+        48400,
+        21922
+      ],
+      [
+        "C013",
+        50400,
+        22826
+      ],
+      [
+        "C014",
+        52400,
+        23730
+      ],
+      [
+        "C015",
+        0,
+        0
+      ],
+      [
+        "C016",
+        0,
+        0
+      ],
+      [
+        "C017",
+        0,
+        0
+      ],
+      [
+        "C018",
+        0,
+        0
+      ],
+      [
+        "C019",
+        0,
+        0
+      ],
+      [
+        "C020",
+        0,
+        0
+      ],
+      [
+        "C021",
+        0,
+        0
+      ],
+      [
+        "C022",
+        0,
+        0
+      ],
+      [
+        "C023",
+        0,
+        0
+      ],
+      [
+        "C024",
+        0,
+        0
+      ],
+      [
+        "C025",
+        0,
+        0
+      ],
+      [
+        "C026",
+        0,
+        0
+      ],
+      [
+        "C027",
+        0,
+        0
+      ],
+      [
+        "C028",
+        0,
+        0
+      ],
+      [
+        "C029",
+        0,
+        0
+      ],
+      [
+        "C030",
+        0,
+        0
+      ]
+    ],
+    "original_question": "列出每个客户的未取消订单总额及有效发票含税额，避免重复。",
+    "evaluation_protocol": "explicit-business-scope-v1"
+  },
+  {
+    "id": "Q15",
+    "question": "列出订单关联为空的售后工单。按顺序只返回工单号、工单主题。",
+    "sql": "SELECT ticket_no,subject FROM crm_sales.support_tickets WHERE order_id IS NULL ORDER BY id",
+    "required_tables": [
+      "crm_sales.support_tickets"
+    ],
+    "note": "可空关联字段",
+    "expected_columns": [
+      "ticket_no",
+      "subject"
+    ],
+    "expected_rows": [
+      [
+        "SUPPORT_TICKETS-0007",
+        "客户售后工单-subject-07"
+      ],
+      [
+        "SUPPORT_TICKETS-0014",
+        "客户售后工单-subject-14"
+      ],
+      [
+        "SUPPORT_TICKETS-0021",
+        "客户售后工单-subject-21"
+      ],
+      [
+        "SUPPORT_TICKETS-0028",
+        "客户售后工单-subject-28"
+      ]
+    ],
+    "original_question": "哪些售后工单没有关联订单？",
+    "evaluation_protocol": "explicit-business-scope-v1"
+  }
+]

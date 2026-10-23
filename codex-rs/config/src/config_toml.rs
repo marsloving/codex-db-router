@@ -164,6 +164,8 @@ pub struct FeatureToggleToml {
 #[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq, JsonSchema)]
 #[schemars(deny_unknown_fields)]
 pub struct ConfigToml {
+    /// Explicit experimental database mode; absent keeps ordinary Codex behavior.
+    pub db_router: Option<DbRouterConfig>,
     /// Optional override of model selection.
     pub model: Option<String>,
     /// Default Daybreak preference for new threads and non-interactive turns.
@@ -1122,5 +1124,51 @@ command = "   "
                 "model_providers.amazon-bedrock: provider auth.command must not be empty"
             )
         );
+    }
+}
+
+/// Explicit single-question database experiment configuration. No credentials are serialized.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, JsonSchema)]
+#[serde(default, deny_unknown_fields)]
+pub struct DbRouterConfig {
+    pub enabled: bool,
+    pub routing_enabled: bool,
+    pub metadata_path: std::path::PathBuf,
+    pub database_dir: std::path::PathBuf,
+    pub max_schema_bytes: usize,
+    pub max_result_bytes: usize,
+    pub max_rows: usize,
+    pub query_timeout_ms: u64,
+    pub max_query_attempts: usize,
+    pub sqwish_base_url: String,
+    pub sqwish_model: String,
+    pub sqwish_api_key_env: String,
+    pub threshold: f64,
+    pub temperature: f64,
+    pub route_timeout_ms: u64,
+    pub route_max_retries: usize,
+    pub report_dir: Option<std::path::PathBuf>,
+}
+impl Default for DbRouterConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            routing_enabled: false,
+            metadata_path: Default::default(),
+            database_dir: Default::default(),
+            max_schema_bytes: 262144,
+            max_result_bytes: 262144,
+            max_rows: 1000,
+            query_timeout_ms: 5000,
+            max_query_attempts: 3,
+            sqwish_base_url: "https://api.sqwish.ai".to_string(),
+            sqwish_model: "kettei-core".to_string(),
+            sqwish_api_key_env: "SQWISH_API_KEY".to_string(),
+            threshold: 0.8,
+            temperature: 1.0,
+            route_timeout_ms: 30000,
+            route_max_retries: 2,
+            report_dir: None,
+        }
     }
 }

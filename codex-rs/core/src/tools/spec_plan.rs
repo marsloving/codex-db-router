@@ -146,6 +146,29 @@ pub(crate) fn build_tool_router(
         wait_agent_timeouts: wait_agent_timeout_options(turn_context),
     };
     let mut registry = ToolRegistry::with_tool_policy(Arc::clone(&session.tool_policy));
+    // Database experiments expose only the same two tools in both groups.
+    // Enforce this in the router, so shell/MCP/file tools cannot bypass SQL authorization.
+    if turn_context
+        .config
+        .db_router
+        .as_ref()
+        .is_some_and(|db| db.enabled)
+    {
+        append_extension_tool_executors(
+            turn_context,
+            model_info,
+            extension_tool_executors(session, step_store)
+                .filter(|tool| matches!(tool.tool_name().name.as_str(), "db_query" | "db_schema")),
+            &mut registry,
+        );
+        return finalize_tool_router(
+            turn_context,
+            model_info,
+            registry,
+            Vec::new(),
+            &session.services.tool_search_handler_cache,
+        );
+    }
     add_core_tool_sources(&context, &mut registry);
 
     let registered_mcp_tools = session.services.mcp_handler_cache.append_mcp_tools(

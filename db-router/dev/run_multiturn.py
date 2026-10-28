@@ -13,6 +13,7 @@ import threading
 import time
 import uuid
 from metrics import model_metrics, sqwish_metrics, load_jsonl
+from stream_guard import StreamGuard, StreamGuardError
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -24,6 +25,8 @@ def main():
     ap.add_argument("--scenario", default="smoke")
     ap.add_argument("--model", default="gpt-6.1-terra")
     ap.add_argument("--effort", default="low", choices=["low","medium","high"])
+    ap.add_argument("--format", choices=["schema", "prompt"], default="schema")
+    ap.add_argument("--max-output-bytes", type=int, default=262144)
     args = ap.parse_args()
     run = "multiturn-" + datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:8]
     folder = ROOT / "db-router/reports" / run
@@ -46,7 +49,9 @@ def main():
     records = []
     schema = {"type": "object", "properties": {"sql": {"type": "string"}, "columns": {"type": "array", "items": {"type": "string"}}, "rows": {"type": "array", "items": {"type": "array", "items": {"anyOf": [{"type": "string"}, {"type": "number"}, {"type": "boolean"}, {"type": "null"}]}}}, "answer": {"type": "string"}}, "required": ["sql", "columns", "rows", "answer"], "additionalProperties": False}
     source = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    provenance = {"run_id": run, "group": args.group, "scenario":args.scenario, "git_sha": source, "dirty": bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True)), "binary_sha256": hashlib.sha256((binary / "codex").read_bytes()).hexdigest(), "code_mode_host_sha256": hashlib.sha256((binary / "codex-code-mode-host").read_bytes()).hexdigest(), "image_id": image, "model": args.model, "reasoning":args.effort, "turns": records}
+    provenance = {"run_id": run, "group": args.group, "scenario":args.scenario, "git_sha": source, "dirty": bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True)), "binary_sha256": hashlib.sha256((binary / "codex").read_bytes()).hexdigest(), "code_mode_host_sha256": hashlib.sha256((binary / "codex-code-mode-host").read_bytes()).hexdigest(), "image_id": image, "model": args.model, "reasoning":args.effort, "output_format":args.format, "guards":{"bytes":args.max_output_bytes,"outside_whitespace":4096}, "turns": records}
+    guard = StreamGuard(max_bytes=args.max_output_bytes)
+    active = {"turn":None}
     session_start = time.monotonic()
     with (folder / "stderr.log").open("w") as err:
         proc = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=err, text=True, bufsize=1)
@@ -56,7 +61,14 @@ def main():
                     log.write(line)
                     log.flush()
                     try:
-                        events.put(json.loads(line))
+                        value=json.loads(line)
+                        if value.get("method")=="item/agentMessage/delta":
+                            q=value["params"]
+                            try:guard.feed(q.get("turnId"),q.get("itemId"),q.get("delta",""))
+                            except StreamGuardError as error:
+                                events.put(error)
+                                return
+                        events.put(value)
                     except json.JSONDecodeError:
                         continue
             events.put(None)
@@ -69,7 +81,9 @@ def main():
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 raise TimeoutError("app-server RPC/turn deadline exceeded")
-            value = events.get(timeout=remaining)
+            try:value = events.get(timeout=remaining)
+            except queue.Empty:raise TimeoutError("app-server RPC/turn deadline exceeded") from None
+            if isinstance(value,StreamGuardError):raise value
             if value is None:
                 raise RuntimeError("app-server exited")
             if "id" in value and "method" not in value:
@@ -78,8 +92,10 @@ def main():
                 send({"id": value["id"], "error": {"code": -32601, "message": "No external tools in database test"}})
             else:
                 method, params = value.get("method"), value.get("params", {})
+                if method == "turn/started":active["turn"]=params["turn"]["id"]
                 if method == "turn/completed":
                     completed[params["turn"]["id"]] = params["turn"]
+                    if active["turn"]==params["turn"]["id"]:active["turn"]=None
                 if method == "item/completed" and params.get("item", {}).get("type") == "agentMessage":
                     finals[params["turnId"]] = params["item"].get("text", "")
         def rpc(ident, method, params):
@@ -105,9 +121,13 @@ def main():
                 case = next(c for c in json.loads((ROOT / "db-router/fixture/benchmark_multiturn.json").read_text()) if c["id"] == args.scenario)
                 questions = [v["question"] for v in case["turns"]]
                 expected = [v["expected_rows"] for v in case["turns"]]
+            column_counts = [len(t[0]) if t else 0 for t in expected]
+            if args.scenario != "smoke":column_counts=[len(v["expected_columns"]) for v in case["turns"]]
             for n, question in enumerate(questions):
                 start = time.monotonic()
-                response = rpc(10 + n, "turn/start", {"threadId": thread, "input": [{"type": "text", "text": question + "\n请实际调用db_query。最终JSON原样返回实际成功SQL的列和行，不要猜测。"}], "outputSchema": schema, "effort":args.effort})
+                params = {"threadId": thread, "input": [{"type": "text", "text": question + "\n请实际调用db_query。最终只返回一个紧凑JSON对象，字段为sql、columns、rows、answer；sql与columns、rows原样填写实际成功SQL和工具返回结果，answer为简短中文结论。不要猜测，不要输出Markdown或额外空白。"}], "effort":args.effort}
+                if args.format == "schema":params["outputSchema"] = schema
+                response = rpc(10 + n, "turn/start", params)
                 turn = response["turn"]["id"]
                 deadline = time.monotonic() + args.timeout
                 while turn not in completed:
@@ -115,11 +135,14 @@ def main():
                 status = completed[turn]
                 if status.get("status") != "completed":
                     raise RuntimeError("turn failed: " + str(status.get("error")))
-                final = json.loads(finals[turn])
+                text=finals[turn].strip()
+                if text.startswith("```json\n") and text.endswith("\n```"):text=text[8:-4]
+                final = json.loads(text)
                 db = [json.loads(v) for v in (folder / "db-router.jsonl").read_text().splitlines()]
                 context = next(v for v in db if v.get("event") == "database_context" and v["turn_id"] == turn)
                 actual = [v for v in db if v.get("event") == "query_tool" and v["turn_id"] == turn and v.get("success")]
                 same_rows = sorted(json.dumps(row, ensure_ascii=False) for row in final["rows"]) == sorted(json.dumps(row, ensure_ascii=False) for row in expected[n])
+                same_rows = same_rows and len(final["columns"]) == column_counts[n]
                 executed = any(v["result"]["rows"] == final["rows"] and v["result"]["columns"] == final["columns"] and v["arguments"]["sql"] == final["sql"] and not v["result"]["truncated"] for v in actual)
                 history = context.get("routing_history", [])
                 history_ok = len(history) == min(n, 2) and (n < 2 or "final_conclusion" not in history[0]) and (not n or history[-1].get("final_conclusion") is not None)
@@ -137,6 +160,12 @@ def main():
         except Exception as error:
             provenance["complete"] = False
             provenance["error"] = str(error)
+            provenance["error_type"] = type(error).__name__
+            if "thread" in locals() and active["turn"] is not None:
+                try:
+                    send({"id":999,"method":"turn/interrupt","params":{"threadId":thread,"turnId":active["turn"]}})
+                    provenance["interrupt_requested"] = True
+                except (BrokenPipeError,OSError):pass
             raise
         finally:
             (folder / "result.json").write_text(json.dumps(provenance, ensure_ascii=False, indent=2) + "\n")
@@ -149,7 +178,8 @@ def main():
                     proc.wait(timeout=10)
             worker.join(timeout=5)
             provenance["session_seconds"] = time.monotonic() - session_start
-            provenance["main_model"] = model_metrics(load_jsonl(folder / "model-usage.jsonl"), 0 if provenance.get("complete") else 1)
+            provenance["usage_unknown_notices"] = int(not provenance.get("complete") and (active["turn"] is not None or str(provenance.get("error", "")).startswith("turn failed:")))
+            provenance["main_model"] = model_metrics(load_jsonl(folder / "model-usage.jsonl"), provenance["usage_unknown_notices"])
             provenance["sqwish"] = sqwish_metrics(load_jsonl(folder / "db-router.jsonl"))
             (folder / "result.json").write_text(json.dumps(provenance, ensure_ascii=False, indent=2) + "\n")
             print("report=" + str(folder), flush=True)

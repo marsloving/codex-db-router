@@ -22,6 +22,8 @@ def main():
     ap.add_argument("--group", choices=["baseline", "optimized"], default="optimized")
     ap.add_argument("--timeout", type=int, default=240, help="Per RPC/turn timeout in seconds")
     ap.add_argument("--scenario", default="smoke")
+    ap.add_argument("--model", default="gpt-6.1-terra")
+    ap.add_argument("--effort", default="low", choices=["low","medium","high"])
     args = ap.parse_args()
     run = "multiturn-" + datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:8]
     folder = ROOT / "db-router/reports" / run
@@ -33,6 +35,7 @@ def main():
     conf = (ROOT / "db-router/config.example.toml").read_text()
     if args.group == "optimized":
         conf = conf.replace("routing_enabled = false", "routing_enabled = true")
+    conf = conf.replace('model = "gpt-6.1-sol"', "model = " + json.dumps(args.model)).replace('model_reasoning_effort = "medium"', "model_reasoning_effort = " + json.dumps(args.effort))
     (home / "config.toml").write_text(conf)
     binary = ROOT / "db-router/.cache/build/target/dev-small"
     image = subprocess.check_output(["docker", "image", "inspect", "--format", "{{.Id}}", "codex-db-router-dev:rust-1.95.0"], text=True).strip()
@@ -43,7 +46,7 @@ def main():
     records = []
     schema = {"type": "object", "properties": {"sql": {"type": "string"}, "columns": {"type": "array", "items": {"type": "string"}}, "rows": {"type": "array", "items": {"type": "array", "items": {"anyOf": [{"type": "string"}, {"type": "number"}, {"type": "boolean"}, {"type": "null"}]}}}, "answer": {"type": "string"}}, "required": ["sql", "columns", "rows", "answer"], "additionalProperties": False}
     source = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    provenance = {"run_id": run, "group": args.group, "scenario":args.scenario, "git_sha": source, "dirty": bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True)), "binary_sha256": hashlib.sha256((binary / "codex").read_bytes()).hexdigest(), "code_mode_host_sha256": hashlib.sha256((binary / "codex-code-mode-host").read_bytes()).hexdigest(), "image_id": image, "model": "gpt-6.1-sol", "turns": records}
+    provenance = {"run_id": run, "group": args.group, "scenario":args.scenario, "git_sha": source, "dirty": bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True)), "binary_sha256": hashlib.sha256((binary / "codex").read_bytes()).hexdigest(), "code_mode_host_sha256": hashlib.sha256((binary / "codex-code-mode-host").read_bytes()).hexdigest(), "image_id": image, "model": args.model, "reasoning":args.effort, "turns": records}
     session_start = time.monotonic()
     with (folder / "stderr.log").open("w") as err:
         proc = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=err, text=True, bufsize=1)
@@ -91,7 +94,7 @@ def main():
         try:
             rpc(1, "initialize", {"clientInfo": {"name": "db_router_multiturn_test", "version": "1"}, "capabilities": {"experimentalApi": True}})
             send({"method": "initialized"})
-            started = rpc(2, "thread/start", {"model": "gpt-6.1-sol", "cwd": "/work", "approvalPolicy": "never", "sandbox": "read-only"})
+            started = rpc(2, "thread/start", {"model": args.model, "cwd": "/work", "approvalPolicy": "never", "sandbox": "read-only"})
             thread = started["thread"]["id"]
             provenance["startup_seconds"] = time.monotonic() - session_start
             fixture = next(c for c in json.loads((ROOT / "db-router/fixture/benchmark_eval.json").read_text()) if c["id"] == "Q12")
@@ -104,7 +107,7 @@ def main():
                 expected = [v["expected_rows"] for v in case["turns"]]
             for n, question in enumerate(questions):
                 start = time.monotonic()
-                response = rpc(10 + n, "turn/start", {"threadId": thread, "input": [{"type": "text", "text": question + "\n请实际调用db_query。最终JSON原样返回实际成功SQL的列和行，不要猜测。"}], "outputSchema": schema})
+                response = rpc(10 + n, "turn/start", {"threadId": thread, "input": [{"type": "text", "text": question + "\n请实际调用db_query。最终JSON原样返回实际成功SQL的列和行，不要猜测。"}], "outputSchema": schema, "effort":args.effort})
                 turn = response["turn"]["id"]
                 deadline = time.monotonic() + args.timeout
                 while turn not in completed:

@@ -31,7 +31,7 @@ def main():
                     fatal.append({'case':case,'group':group,'error':r.get('error','Frozen source/build changed')});stop.set()
                 save();print(json.dumps({'scenario':case,'group':group,'repetition':rep,'turns':len(r['turns']),'correct':sum(t['correct'] for t in r['turns']),'complete':r.get('complete'),'error':r.get('error')},ensure_ascii=False),flush=True)
     save()
-    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
         futures=[pool.submit(pair,'M%02d'%i,rep) for rep in range(1,4) for i in range(1,6)]
         for f in concurrent.futures.as_completed(futures):f.result()
     summary={'git_sha':sha,'complete':len(records)==30 and all(r.get('complete') for r in records),'sessions':len(records),'planned_turns':120,'groups':{},'fatal':fatal}
@@ -49,7 +49,7 @@ def main():
     if rows:
         with (folder/'turns.csv').open('w',newline='') as f:
             w=csv.DictWriter(f,fieldnames=list(rows[0]),lineterminator='\n');w.writeheader();w.writerows(rows)
-    report='# 多轮数据库查询A/B对照报告\n\n实验源码：`'+sha+'`。状态：'+('全部完成' if summary['complete'] else '未完成；保留失败，不能当作完整比较')+'。\n\n5类场景，每类4轮、每组重复3次，计划30段会话/120轮。每段独立线程和容器，段内复用同一CLI进程，组间交替AB/BA，最多2段并发。主模型gpt-6.1-sol、medium，唯一实验开关为routing_enabled。参考SQL/答案只供宿主比较，不挂入被测容器。\n\n| 指标 | 完整结构A | 路由B |\n|---|---:|---:|\n'
+    report='# 多轮数据库查询A/B对照报告\n\n实验源码：`'+sha+'`。状态：'+('全部完成' if summary['complete'] else '未完成；保留失败，不能当作完整比较')+'。\n\n5类场景，每类4轮、每组重复3次，计划30段会话/120轮。每段独立线程和容器，段内复用同一CLI进程，组间交替AB/BA，串行执行以限制瞬时用量。主模型gpt-6.1-terra、low，唯一实验开关为routing_enabled。参考SQL/答案只供宿主比较，不挂入被测容器。\n\n| 指标 | 完整结构A | 路由B |\n|---|---:|---:|\n'
     for label,key in [('已观测完成轮数','completed_turns'),('正确轮数','correct_turns'),('全4轮正确会话数','correct_sessions'),('历史窗口检查通过轮数','history_invariants_passed'),('每轮耗时中位（秒）','median_round_seconds'),('每轮耗时P95（秒）','p95_round_seconds'),('启动耗时中位（秒）','median_startup_seconds')]:
         vals=[summary['groups'][g][key] for g in ('baseline','optimized')];report+='| '+label+' | '+' | '.join(f'{v:.3f}' if isinstance(v,float) else str(v) for v in vals)+' |\n'
     for label,key in [('主模型输入Token','input_tokens'),('输出Token','output_tokens'),('缓存读取Token','cached_input_tokens'),('加权缓存读取比例','weighted_cached_token_ratio'),('用量统计覆盖率','input_usage_coverage')]:

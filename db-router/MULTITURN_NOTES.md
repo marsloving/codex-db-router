@@ -38,3 +38,6 @@
 
 - codex：`47210a1f29564e1375a08c277b1c0b4d785b600338959ebe616d4bc9463ee191`
 - codex-code-mode-host：`96bb568c4ce6b1c0ab8cce59be28d9ffdfca61306b2e8245cc010efa96fb5f9e`
+
+
+2026-10-28 用户要求对比测试改用gpt-6.1-terra，reasoning=low；仅评估脚本默认模型变更，不修改开发助手或交互配置。旧sol实验独立保留，新A/B两组统一terra/low，串行执行限制瞬时用量。

@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Frozen A/B multi-turn comparison; preserve all failures and stop on environment failure."""
+import concurrent.futures,csv,datetime,hashlib,json,math,statistics,subprocess,sys,threading
+from pathlib import Path
+from metrics import load_jsonl,model_metrics,sqwish_metrics
+ROOT=Path(__file__).resolve().parents[2]
+def trim(x):
+    if isinstance(x,dict):return {k:trim(v) for k,v in x.items() if k!='per_response'}
+    if isinstance(x,list):return [trim(v) for v in x]
+    return x
+
+def main():
+    stamp=datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+    folder=ROOT/'db-router/reports'/('multiturn-suite-'+stamp);folder.mkdir()
+    sha=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
+    binary=ROOT/'db-router/.cache/build/target/dev-small/codex';binary_hash=hashlib.sha256(binary.read_bytes()).hexdigest()
+    records=[];fatal=[];lock=threading.Lock();stop=threading.Event()
+    def save():
+        (folder/'manifest.json').write_text(json.dumps({'git_sha':sha,'binary_sha256':binary_hash,'planned_sessions':30,'planned_turns':120,'runs':records,'fatal':fatal},ensure_ascii=False,indent=2)+'\n')
+    def pair(case,rep):
+        groups=['baseline','optimized'] if (int(case[-1])+rep)%2==0 else ['optimized','baseline']
+        for group in groups:
+            if stop.is_set():return
+            p=subprocess.run([sys.executable,'-B','db-router/dev/run_multiturn.py','--scenario',case,'--group',group],cwd=ROOT,text=True,capture_output=True)
+            paths=[v[7:] for v in p.stdout.splitlines() if v.startswith('report=')]
+            with lock:
+                if not paths:
+                    fatal.append({'case':case,'group':group,'repetition':rep,'error':p.stderr[-1500:]});stop.set();save();return
+                path=Path(paths[-1]);r=json.loads((path/'result.json').read_text());r.update(repetition=rep,report_dir=str(path));records.append(r)
+                if r['git_sha']!=sha or r['binary_sha256']!=binary_hash or not r.get('complete'):
+                    fatal.append({'case':case,'group':group,'error':r.get('error','Frozen source/build changed')});stop.set()
+                save();print(json.dumps({'scenario':case,'group':group,'repetition':rep,'turns':len(r['turns']),'correct':sum(t['correct'] for t in r['turns']),'complete':r.get('complete'),'error':r.get('error')},ensure_ascii=False),flush=True)
+    save()
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+        futures=[pool.submit(pair,'M%02d'%i,rep) for rep in range(1,4) for i in range(1,6)]
+        for f in concurrent.futures.as_completed(futures):f.result()
+    summary={'git_sha':sha,'complete':len(records)==30 and all(r.get('complete') for r in records),'sessions':len(records),'planned_turns':120,'groups':{},'fatal':fatal}
+    rows=[]
+    for g in ('baseline','optimized'):
+        rs=[r for r in records if r['group']==g];turns=[t for r in rs for t in r['turns']];times=sorted(t['elapsed_seconds'] for t in turns)
+        usages=[];routes=[]
+        for r in rs:usages+=load_jsonl(Path(r['report_dir'])/'model-usage.jsonl');routes+=load_jsonl(Path(r['report_dir'])/'db-router.jsonl')
+        stats={'sessions':len(rs),'completed_turns':len(turns),'correct_turns':sum(t['correct'] for t in turns),'correct_sessions':sum(len(r['turns'])==4 and all(t['correct'] for t in r['turns']) for r in rs),'history_invariants_passed':sum(t['history_verified'] for t in turns),'median_round_seconds':statistics.median(times) if times else None,'p95_round_seconds':times[math.ceil(.95*len(times))-1] if times else None,'median_startup_seconds':statistics.median(r['startup_seconds'] for r in rs) if rs else None,'main_model':trim(model_metrics(usages,sum(not r.get('complete') for r in rs))),'sqwish':sqwish_metrics(routes)}
+        summary['groups'][g]=stats
+        for r in rs:
+            for t in r['turns']:
+                mm=t['main_model'];sq=t['sqwish'];rows.append({'scenario':r['scenario'],'group':g,'repetition':r['repetition'],'round':t['index'],'correct':t['correct'],'elapsed_seconds':t['elapsed_seconds'],'input_tokens':mm['input_tokens'],'cached_input_tokens':mm['cached_input_tokens'],'output_tokens':mm['output_tokens'],'history_count':t['history_count'],'history_verified':t['history_verified'],'route_status':t['route_status'],'sqwish_calls':sq['route_calls'],'sqwish_http_attempts':sq['http_attempts'],'sqwish_charge_usd':sq['charge_usd'],'context_bytes':t['context_bytes'],'table_count':t['table_count'],'query_calls':t['query_calls'],'schema_calls':t['schema_calls'],'sql_elapsed_ms':t['sql_elapsed_ms']})
+    (folder/'summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2)+'\n')
+    if rows:
+        with (folder/'turns.csv').open('w',newline='') as f:
+            w=csv.DictWriter(f,fieldnames=list(rows[0]),lineterminator='\n');w.writeheader();w.writerows(rows)
+    report='# 多轮数据库查询A/B对照报告\n\n实验源码：`'+sha+'`。状态：'+('全部完成' if summary['complete'] else '未完成；保留失败，不能当作完整比较')+'。\n\n5类场景，每类4轮、每组重复3次，计划30段会话/120轮。每段独立线程和容器，段内复用同一CLI进程，组间交替AB/BA，最多2段并发。主模型gpt-6.1-sol、medium，唯一实验开关为routing_enabled。参考SQL/答案只供宿主比较，不挂入被测容器。\n\n| 指标 | 完整结构A | 路由B |\n|---|---:|---:|\n'
+    for label,key in [('已观测完成轮数','completed_turns'),('正确轮数','correct_turns'),('全4轮正确会话数','correct_sessions'),('历史窗口检查通过轮数','history_invariants_passed'),('每轮耗时中位（秒）','median_round_seconds'),('每轮耗时P95（秒）','p95_round_seconds'),('启动耗时中位（秒）','median_startup_seconds')]:
+        vals=[summary['groups'][g][key] for g in ('baseline','optimized')];report+='| '+label+' | '+' | '.join(f'{v:.3f}' if isinstance(v,float) else str(v) for v in vals)+' |\n'
+    for label,key in [('主模型输入Token','input_tokens'),('输出Token','output_tokens'),('缓存读取Token','cached_input_tokens'),('加权缓存读取比例','weighted_cached_token_ratio'),('用量统计覆盖率','input_usage_coverage')]:
+        report+='| '+label+' | '+' | '.join(str(summary['groups'][g]['main_model'][key]) for g in ('baseline','optimized'))+' |\n'
+    for label,key in [('Sqwish总费用USD','charge_usd'),('路由调用','route_calls'),('HTTP尝试','http_attempts'),('完整结构回退','fallback_count')]:
+        report+='| '+label+' | '+' | '.join(str(summary['groups'][g]['sqwish'][key]) for g in ('baseline','optimized'))+' |\n'
+    if summary['complete']:
+        a,b=(summary['groups'][g] for g in ('baseline','optimized'))
+        report+=f"\n主模型输入Token变化：{(b['main_model']['input_tokens']/a['main_model']['input_tokens']-1)*100:+.2f}%；每轮耗时中位变化：{(b['median_round_seconds']/a['median_round_seconds']-1)*100:+.2f}%。负值为减少，正值为增加。\n"
+    report+='\n每轮耗时从客户端提交turn/start前到收到turn/completed，包含本轮路由；启动单独记录。完整会话活动时间含启动、评估及退出另存原始result，不能用本次每轮指标直接对比上次包含冷启动的37–40秒。SQL耗时为执行器内部观测，不能当成总请求时间。缓存按原始usage逐响应去重、加权；未知不填0。主模型为订阅登录，无逐次货币账单，总费用变化未知；Sqwish使用返回的十进制charge。\n\n这是新增固定开发回归集，覆盖条件替换、集合指代、跨库追问、源数据为空和话题切换；没有含混指代澄清、恢复进程或压缩验收。不以本次样本宣称泛化或生产可用。旧Schema仍可能留在主模型历史，多轮Token是累计历史下真实请求用量，不仅是本轮新结构大小。预先固定协议后不调题、不降低阈值、不删除错误或回退样本。\n\n逐轮指标见turns.csv，完整记录见manifest.json及各report_dir。\n'
+    (folder/'REPORT.md').write_text(report)
+    print('suite_report='+str(folder),flush=True)
+    return 0 if summary['complete'] else 1
+if __name__=='__main__':raise SystemExit(main())

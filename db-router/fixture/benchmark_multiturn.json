@@ -1,0 +1,512 @@
+[
+  {
+    "id": "M01",
+    "title": "调拨单筛选、实体指代与角色切换",
+    "turns": [
+      {
+        "question": "列出调拨单号为STOCK_TRANSFERS-0001和STOCK_TRANSFERS-0002这两张单的调出与调入仓库名称，按顺序只返回调拨单号、调出仓库名称、调入仓库名称。",
+        "sql": "SELECT t.transfer_no,a.warehouse_name,b.warehouse_name FROM erp_supply.stock_transfers t JOIN erp_supply.warehouses a ON a.id=t.from_warehouse_id JOIN erp_supply.warehouses b ON b.id=t.to_warehouse_id WHERE t.transfer_no IN ('STOCK_TRANSFERS-0001','STOCK_TRANSFERS-0002') ORDER BY t.transfer_no",
+        "expected_columns": [
+          "transfer_no",
+          "warehouse_name",
+          "warehouse_name"
+        ],
+        "expected_rows": [
+          [
+            "STOCK_TRANSFERS-0001",
+            "仓库-warehouse_name-01",
+            "仓库-warehouse_name-02"
+          ],
+          [
+            "STOCK_TRANSFERS-0002",
+            "仓库-warehouse_name-02",
+            "仓库-warehouse_name-03"
+          ]
+        ],
+        "required_tables": [
+          "erp_supply.stock_transfers",
+          "erp_supply.warehouses"
+        ]
+      },
+      {
+        "question": "只看其中STOCK_TRANSFERS-0002那张，列还是刚才那三列。",
+        "sql": "SELECT t.transfer_no,a.warehouse_name,b.warehouse_name FROM erp_supply.stock_transfers t JOIN erp_supply.warehouses a ON a.id=t.from_warehouse_id JOIN erp_supply.warehouses b ON b.id=t.to_warehouse_id WHERE t.transfer_no='STOCK_TRANSFERS-0002'",
+        "expected_columns": [
+          "transfer_no",
+          "warehouse_name",
+          "warehouse_name"
+        ],
+        "expected_rows": [
+          [
+            "STOCK_TRANSFERS-0002",
+            "仓库-warehouse_name-02",
+            "仓库-warehouse_name-03"
+          ]
+        ],
+        "required_tables": [
+          "erp_supply.stock_transfers",
+          "erp_supply.warehouses"
+        ]
+      },
+      {
+        "question": "它的调入仓库编码是什么？按顺序只返回调拨单号、调入仓库编码。",
+        "sql": "SELECT t.transfer_no,w.warehouse_code FROM erp_supply.stock_transfers t JOIN erp_supply.warehouses w ON w.id=t.to_warehouse_id WHERE t.transfer_no='STOCK_TRANSFERS-0002'",
+        "expected_columns": [
+          "transfer_no",
+          "warehouse_code"
+        ],
+        "expected_rows": [
+          [
+            "STOCK_TRANSFERS-0002",
+            "WAREHOUSES-0003"
+          ]
+        ],
+        "required_tables": [
+          "erp_supply.stock_transfers",
+          "erp_supply.warehouses"
+        ]
+      },
+      {
+        "question": "那调出仓库呢？同样按顺序只返回调拨单号、调出仓库编码。",
+        "sql": "SELECT t.transfer_no,w.warehouse_code FROM erp_supply.stock_transfers t JOIN erp_supply.warehouses w ON w.id=t.from_warehouse_id WHERE t.transfer_no='STOCK_TRANSFERS-0002'",
+        "expected_columns": [
+          "transfer_no",
+          "warehouse_code"
+        ],
+        "expected_rows": [
+          [
+            "STOCK_TRANSFERS-0002",
+            "WAREHOUSES-0002"
+          ]
+        ],
+        "required_tables": [
+          "erp_supply.stock_transfers",
+          "erp_supply.warehouses"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "M02",
+    "title": "时间条件替换、区域收窄与指标切换",
+    "turns": [
+      {
+        "question": "2026年9月有已付款销售订单成交的各区域，销售额分别是多少（按客户所属区域，不扣退货）？只列有成交的区域，按顺序返回区域名称、销售额（分）。",
+        "sql": "SELECT r.region_name,SUM(i.line_total_cents) AS sales_cents FROM crm_sales.orders o JOIN crm_sales.order_items i ON i.order_id=o.id JOIN crm_sales.customers c ON c.id=o.customer_id JOIN crm_sales.regions r ON r.id=c.region_id WHERE o.status='paid' AND o.order_date>='2026-09-01' AND o.order_date<'2026-10-01' GROUP BY r.id,r.region_name ORDER BY r.id",
+        "expected_columns": [
+          "region_name",
+          "sales_cents"
+        ],
+        "expected_rows": [
+          [
+            "华东",
+            28400
+          ],
+          [
+            "区域08",
+            40400
+          ],
+          [
+            "区域11",
+            46400
+          ],
+          [
+            "区域14",
+            52400
+          ]
+        ],
+        "required_tables": [
+          "crm_sales.customers",
+          "crm_sales.order_items",
+          "crm_sales.orders",
+          "crm_sales.regions"
+        ]
+      },
+      {
+        "question": "把时间改为2026年8月，其余口径和两列输出不变，仍只列有成交的区域。",
+        "sql": "SELECT r.region_name,SUM(i.line_total_cents) AS sales_cents FROM crm_sales.orders o JOIN crm_sales.order_items i ON i.order_id=o.id JOIN crm_sales.customers c ON c.id=o.customer_id JOIN crm_sales.regions r ON r.id=c.region_id WHERE o.status='paid' AND o.order_date>='2026-08-01' AND o.order_date<'2026-09-01' GROUP BY r.id,r.region_name ORDER BY r.id",
+        "expected_columns": [
+          "region_name",
+          "sales_cents"
+        ],
+        "expected_rows": [
+          [
+            "华南",
+            26400
+          ],
+          [
+            "西南",
+            32400
+          ],
+          [
+            "区域07",
+            38400
+          ],
+          [
+            "区域13",
+            50400
+          ]
+        ],
+        "required_tables": [
+          "crm_sales.customers",
+          "crm_sales.order_items",
+          "crm_sales.orders",
+          "crm_sales.regions"
+        ]
+      },
+      {
+        "question": "再回到2026年9月，只看华东，其余销售统计口径不变。只返回销售额（分），无成交显示0。",
+        "sql": "SELECT COALESCE(SUM(i.line_total_cents),0) AS sales_cents FROM crm_sales.orders o JOIN crm_sales.order_items i ON i.order_id=o.id JOIN crm_sales.customers c ON c.id=o.customer_id JOIN crm_sales.regions r ON r.id=c.region_id WHERE o.status='paid' AND o.order_date>='2026-09-01' AND o.order_date<'2026-10-01' AND r.region_name='华东'",
+        "expected_columns": [
+          "sales_cents"
+        ],
+        "expected_rows": [
+          [
+            28400
+          ]
+        ],
+        "required_tables": [
+          "crm_sales.customers",
+          "crm_sales.order_items",
+          "crm_sales.orders",
+          "crm_sales.regions"
+        ]
+      },
+      {
+        "question": "这些订单一共有多少张？只返回订单数，不能按商品明细重复计数。",
+        "sql": "SELECT COUNT(*) AS order_count FROM crm_sales.orders o JOIN crm_sales.customers c ON c.id=o.customer_id JOIN crm_sales.regions r ON r.id=c.region_id WHERE o.status='paid' AND o.order_date>='2026-09-01' AND o.order_date<'2026-10-01' AND r.region_name='华东'",
+        "expected_columns": [
+          "order_count"
+        ],
+        "expected_rows": [
+          [
+            4
+          ]
+        ],
+        "required_tables": [
+          "crm_sales.customers",
+          "crm_sales.orders",
+          "crm_sales.regions"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "M03",
+    "title": "客户集合指代、跨库发票与话题切换",
+    "turns": [
+      {
+        "question": "列出至少有一笔已付款销售订单的CRM客户，只返回客户编码，客户不重复计数，不限制订单日期。",
+        "sql": "SELECT c.customer_code FROM crm_sales.customers c WHERE EXISTS(SELECT 1 FROM crm_sales.orders o WHERE o.customer_id=c.id AND o.status='paid') ORDER BY c.customer_code",
+        "expected_columns": [
+          "customer_code"
+        ],
+        "expected_rows": [
+          [
+            "C001"
+          ],
+          [
+            "C002"
+          ],
+          [
+            "C003"
+          ],
+          [
+            "C004"
+          ],
+          [
+            "C006"
+          ],
+          [
+            "C007"
+          ],
+          [
+            "C008"
+          ],
+          [
+            "C009"
+          ],
+          [
+            "C011"
+          ],
+          [
+            "C012"
+          ],
+          [
+            "C013"
+          ],
+          [
+            "C014"
+          ]
+        ],
+        "required_tables": [
+          "crm_sales.customers",
+          "crm_sales.orders"
+        ]
+      },
+      {
+        "question": "这些客户共有多少位？只返回客户数。",
+        "sql": "SELECT COUNT(*) AS customer_count FROM crm_sales.customers c WHERE EXISTS(SELECT 1 FROM crm_sales.orders o WHERE o.customer_id=c.id AND o.status='paid')",
+        "expected_columns": [
+          "customer_count"
+        ],
+        "expected_rows": [
+          [
+            12
+          ]
+        ],
+        "required_tables": [
+          "crm_sales.customers",
+          "crm_sales.orders"
+        ]
+      },
+      {
+        "question": "他们已开具（issued）发票的含税总额是多少？只返回总额（分），没有开票显示0。",
+        "sql": "SELECT COALESCE(SUM(i.gross_cents),0) AS gross_cents FROM finance.invoices i JOIN finance.customers f ON f.id=i.customer_id JOIN crm_sales.customers c ON c.customer_code=f.customer_code WHERE i.status='issued' AND EXISTS(SELECT 1 FROM crm_sales.orders o WHERE o.customer_id=c.id AND o.status='paid')",
+        "expected_columns": [
+          "gross_cents"
+        ],
+        "expected_rows": [
+          [
+            214248
+          ]
+        ],
+        "required_tables": [
+          "crm_sales.customers",
+          "crm_sales.orders",
+          "finance.customers",
+          "finance.invoices"
+        ]
+      },
+      {
+        "question": "换个问题：列出订单关联为空的全部售后工单，只返回工单号。",
+        "sql": "SELECT ticket_no FROM crm_sales.support_tickets WHERE order_id IS NULL ORDER BY ticket_no",
+        "expected_columns": [
+          "ticket_no"
+        ],
+        "expected_rows": [
+          [
+            "SUPPORT_TICKETS-0007"
+          ],
+          [
+            "SUPPORT_TICKETS-0014"
+          ],
+          [
+            "SUPPORT_TICKETS-0021"
+          ],
+          [
+            "SUPPORT_TICKETS-0028"
+          ]
+        ],
+        "required_tables": [
+          "crm_sales.support_tickets"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "M04",
+    "title": "物料指代、空结果与条件恢复",
+    "turns": [
+      {
+        "question": "2026年9月发生出入库的各物料，净变动多少件？按已记录的带正负号变动数量汇总，不再次给出库数量取负。只列有变动记录的物料，按顺序返回物料编码、净变动件数。",
+        "sql": "SELECT i.item_code,SUM(m.quantity) AS net_quantity FROM erp_supply.inventory_movements m JOIN erp_supply.items i ON i.id=m.item_id WHERE m.movement_on>='2026-09-01' AND m.movement_on<'2026-10-01' GROUP BY i.item_code ORDER BY i.item_code",
+        "expected_columns": [
+          "item_code",
+          "net_quantity"
+        ],
+        "expected_rows": [
+          [
+            "SKU002",
+            30
+          ],
+          [
+            "SKU005",
+            -30
+          ],
+          [
+            "SKU008",
+            30
+          ],
+          [
+            "SKU011",
+            -30
+          ],
+          [
+            "SKU014",
+            30
+          ]
+        ],
+        "required_tables": [
+          "erp_supply.inventory_movements",
+          "erp_supply.items"
+        ]
+      },
+      {
+        "question": "只看物料编码SKU002那种物料，其余口径不变。仍按顺序返回物料编码、净变动件数。",
+        "sql": "SELECT i.item_code,SUM(m.quantity) AS net_quantity FROM erp_supply.inventory_movements m JOIN erp_supply.items i ON i.id=m.item_id WHERE m.movement_on>='2026-09-01' AND m.movement_on<'2026-10-01' AND i.item_code='SKU002' GROUP BY i.item_code ORDER BY i.item_code",
+        "expected_columns": [
+          "item_code",
+          "net_quantity"
+        ],
+        "expected_rows": [
+          [
+            "SKU002",
+            30
+          ]
+        ],
+        "required_tables": [
+          "erp_supply.inventory_movements",
+          "erp_supply.items"
+        ]
+      },
+      {
+        "question": "把时间改为2027年1月，仍是该物料，只返回净变动件数，无记录显示0。",
+        "sql": "SELECT COALESCE(SUM(m.quantity),0) AS net_quantity FROM erp_supply.inventory_movements m JOIN erp_supply.items i ON i.id=m.item_id WHERE i.item_code='SKU002' AND m.movement_on>='2027-01-01' AND m.movement_on<'2027-02-01'",
+        "expected_columns": [
+          "net_quantity"
+        ],
+        "expected_rows": [
+          [
+            0
+          ]
+        ],
+        "required_tables": [
+          "erp_supply.inventory_movements",
+          "erp_supply.items"
+        ]
+      },
+      {
+        "question": "再看它2026年9月的入库总件数，只返回入库件数，无记录显示0。",
+        "sql": "SELECT COALESCE(SUM(m.quantity),0) AS inbound_quantity FROM erp_supply.inventory_movements m JOIN erp_supply.items i ON i.id=m.item_id WHERE i.item_code='SKU002' AND m.movement_on>='2026-09-01' AND m.movement_on<'2026-10-01' AND m.movement_type='in'",
+        "expected_columns": [
+          "inbound_quantity"
+        ],
+        "expected_rows": [
+          [
+            64
+          ]
+        ],
+        "required_tables": [
+          "erp_supply.inventory_movements",
+          "erp_supply.items"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "M05",
+    "title": "应收快照条件继承、修改与跨主题收款",
+    "turns": [
+      {
+        "question": "在2026-10-20应收快照中，统计到期日在2026-10-20之前且余额大于0的应收项，各客户逾期未收款合计多少？只列有这些应收项的客户，按顺序返回客户编码、逾期金额（分）。",
+        "sql": "SELECT c.customer_code,SUM(r.outstanding_cents) AS overdue_cents FROM finance.receivables r JOIN finance.customers c ON c.id=r.customer_id WHERE r.snapshot_on='2026-10-20' AND r.due_on<'2026-10-20' AND r.outstanding_cents>0 GROUP BY c.customer_code ORDER BY c.customer_code",
+        "expected_columns": [
+          "customer_code",
+          "overdue_cents"
+        ],
+        "expected_rows": [
+          [
+            "C001",
+            10978
+          ],
+          [
+            "C002",
+            11882
+          ],
+          [
+            "C003",
+            12786
+          ],
+          [
+            "C004",
+            13690
+          ],
+          [
+            "C006",
+            15498
+          ],
+          [
+            "C007",
+            16402
+          ],
+          [
+            "C008",
+            17306
+          ],
+          [
+            "C009",
+            18210
+          ],
+          [
+            "C011",
+            20018
+          ],
+          [
+            "C012",
+            20922
+          ],
+          [
+            "C013",
+            21826
+          ],
+          [
+            "C014",
+            22730
+          ]
+        ],
+        "required_tables": [
+          "finance.customers",
+          "finance.receivables"
+        ]
+      },
+      {
+        "question": "只看客户编码C001，其他快照和逾期条件不变。只返回逾期金额（分），无逾期显示0。",
+        "sql": "SELECT COALESCE(SUM(r.outstanding_cents),0) AS overdue_cents FROM finance.receivables r JOIN finance.customers c ON c.id=r.customer_id WHERE r.snapshot_on='2026-10-20' AND r.due_on<'2026-10-20' AND r.outstanding_cents>0 AND c.customer_code='C001'",
+        "expected_columns": [
+          "overdue_cents"
+        ],
+        "expected_rows": [
+          [
+            10978
+          ]
+        ],
+        "required_tables": [
+          "finance.customers",
+          "finance.receivables"
+        ]
+      },
+      {
+        "question": "仍用2026-10-20快照，把到期条件改为2026-10-10之前，其他条件和单列输出不变，无逾期显示0。",
+        "sql": "SELECT COALESCE(SUM(r.outstanding_cents),0) AS overdue_cents FROM finance.receivables r JOIN finance.customers c ON c.id=r.customer_id WHERE r.snapshot_on='2026-10-20' AND r.due_on<'2026-10-10' AND r.outstanding_cents>0 AND c.customer_code='C001'",
+        "expected_columns": [
+          "overdue_cents"
+        ],
+        "expected_rows": [
+          [
+            9379
+          ]
+        ],
+        "required_tables": [
+          "finance.customers",
+          "finance.receivables"
+        ]
+      },
+      {
+        "question": "换个问题：2026年9月按收款日期，全部已入账（posted）的实际收款合计多少分？只返回总额，不按分摊行重复累加。",
+        "sql": "SELECT COALESCE(SUM(amount_cents),0) AS received_cents FROM finance.receipts WHERE status='posted' AND received_on>='2026-09-01' AND received_on<'2026-10-01'",
+        "expected_columns": [
+          "received_cents"
+        ],
+        "expected_rows": [
+          [
+            4000
+          ]
+        ],
+        "required_tables": [
+          "finance.receipts"
+        ]
+      }
+    ]
+  }
+]

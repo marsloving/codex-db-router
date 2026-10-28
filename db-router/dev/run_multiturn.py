@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""Validate one three-turn database conversation through the existing app-server."""
+import argparse
+import datetime
+import hashlib
+import json
+import os
+from pathlib import Path
+import queue
+import shutil
+import subprocess
+import threading
+import time
+import uuid
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--group", choices=["baseline", "optimized"], default="optimized")
+    ap.add_argument("--timeout", type=int, default=240, help="Per RPC/turn timeout in seconds")
+    args = ap.parse_args()
+    run = "multiturn-" + datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:8]
+    folder = ROOT / "db-router/reports" / run
+    home = ROOT / "db-router/.cache/runs" / run
+    folder.mkdir(parents=True)
+    home.mkdir(parents=True, mode=0o700)
+    shutil.copyfile("/home/marsloving/.codex/auth.json", home / "auth.json")
+    (home / "auth.json").chmod(0o600)
+    conf = (ROOT / "db-router/config.example.toml").read_text()
+    if args.group == "optimized":
+        conf = conf.replace("routing_enabled = false", "routing_enabled = true")
+    (home / "config.toml").write_text(conf)
+    binary = ROOT / "db-router/.cache/build/target/dev-small"
+    image = subprocess.check_output(["docker", "image", "inspect", "--format", "{{.Id}}", "codex-db-router-dev:rust-1.95.0"], text=True).strip()
+    name = "codex-db-" + run.lower()
+    command = ["docker", "run", "--rm", "-i", "--name", name, "--read-only", "--user", f"{os.getuid()}:{os.getgid()}", "--workdir", "/work", "--tmpfs", f"/work:uid={os.getuid()},gid={os.getgid()}", "--tmpfs", "/tmp", "--env", "HOME=/runtime", "--env", "CODEX_HOME=/runtime/codex", "--env-file", str(ROOT / "db-router/.env"), "--mount", f"type=bind,src={binary},dst=/opt/db-router,readonly", "--mount", f"type=bind,src={ROOT / 'db-router/runtime-data'},dst=/data,readonly", "--mount", f"type=bind,src={home},dst=/runtime/codex", "--mount", f"type=bind,src={folder},dst=/reports", image, "/opt/db-router/codex", "app-server", "--strict-config"]
+    events = queue.Queue()
+    replies, completed, finals = {}, {}, {}
+    records = []
+    schema = {"type": "object", "properties": {"sql": {"type": "string"}, "columns": {"type": "array", "items": {"type": "string"}}, "rows": {"type": "array", "items": {"type": "array", "items": {"anyOf": [{"type": "string"}, {"type": "number"}, {"type": "boolean"}, {"type": "null"}]}}}, "answer": {"type": "string"}}, "required": ["sql", "columns", "rows", "answer"], "additionalProperties": False}
+    source = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    provenance = {"run_id": run, "group": args.group, "git_sha": source, "dirty": bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True)), "binary_sha256": hashlib.sha256((binary / "codex").read_bytes()).hexdigest(), "code_mode_host_sha256": hashlib.sha256((binary / "codex-code-mode-host").read_bytes()).hexdigest(), "image_id": image, "model": "gpt-6.1-sol", "turns": records}
+    with (folder / "stderr.log").open("w") as err:
+        proc = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=err, text=True, bufsize=1)
+        def reader():
+            with (folder / "app-server.jsonl").open("w") as log:
+                for line in proc.stdout:
+                    log.write(line)
+                    log.flush()
+                    try:
+                        events.put(json.loads(line))
+                    except json.JSONDecodeError:
+                        continue
+            events.put(None)
+        worker = threading.Thread(target=reader, daemon=True)
+        worker.start()
+        def send(value):
+            proc.stdin.write(json.dumps(value, ensure_ascii=False) + "\n")
+            proc.stdin.flush()
+        def pump(deadline):
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError("app-server RPC/turn deadline exceeded")
+            value = events.get(timeout=remaining)
+            if value is None:
+                raise RuntimeError("app-server exited")
+            if "id" in value and "method" not in value:
+                replies[value["id"]] = value
+            elif "id" in value:
+                send({"id": value["id"], "error": {"code": -32601, "message": "No external tools in database test"}})
+            else:
+                method, params = value.get("method"), value.get("params", {})
+                if method == "turn/completed":
+                    completed[params["turn"]["id"]] = params["turn"]
+                if method == "item/completed" and params.get("item", {}).get("type") == "agentMessage":
+                    finals[params["turnId"]] = params["item"].get("text", "")
+        def rpc(ident, method, params):
+            send({"id": ident, "method": method, "params": params})
+            deadline = time.monotonic() + args.timeout
+            while ident not in replies:
+                pump(deadline)
+            reply = replies.pop(ident)
+            if "error" in reply:
+                raise RuntimeError(str(reply["error"]))
+            return reply["result"]
+        try:
+            rpc(1, "initialize", {"clientInfo": {"name": "db_router_multiturn_test", "version": "1"}, "capabilities": {"experimentalApi": True}})
+            send({"method": "initialized"})
+            started = rpc(2, "thread/start", {"model": "gpt-6.1-sol", "cwd": "/work", "approvalPolicy": "never", "sandbox": "read-only"})
+            thread = started["thread"]["id"]
+            fixture = next(c for c in json.loads((ROOT / "db-router/fixture/benchmark_eval.json").read_text()) if c["id"] == "Q12")
+            first = fixture["expected_rows"][0]
+            questions = [fixture["question"], "只看调拨单号 STOCK_TRANSFERS-0001，列还是刚才那三列。", "它的调入仓库名称是什么？只返回调拨单号和调入仓库名称。"]
+            expected = [fixture["expected_rows"], [first], [[first[0], first[2]]]]
+            for n, question in enumerate(questions):
+                start = time.monotonic()
+                response = rpc(10 + n, "turn/start", {"threadId": thread, "input": [{"type": "text", "text": question + "\n请实际调用db_query。最终JSON原样返回实际成功SQL的列和行，不要猜测。"}], "outputSchema": schema})
+                turn = response["turn"]["id"]
+                deadline = time.monotonic() + args.timeout
+                while turn not in completed:
+                    pump(deadline)
+                status = completed[turn]
+                if status.get("status") != "completed":
+                    raise RuntimeError("turn failed: " + str(status.get("error")))
+                final = json.loads(finals[turn])
+                db = [json.loads(v) for v in (folder / "db-router.jsonl").read_text().splitlines()]
+                context = next(v for v in db if v.get("event") == "database_context" and v["turn_id"] == turn)
+                actual = [v for v in db if v.get("event") == "query_tool" and v["turn_id"] == turn and v.get("success")]
+                same_rows = sorted(json.dumps(row, ensure_ascii=False) for row in final["rows"]) == sorted(json.dumps(row, ensure_ascii=False) for row in expected[n])
+                executed = any(v["result"]["rows"] == final["rows"] and v["result"]["columns"] == final["columns"] and v["arguments"]["sql"] == final["sql"] and not v["result"]["truncated"] for v in actual)
+                history = context.get("routing_history", [])
+                history_ok = len(history) == n and (n < 2 or "final_conclusion" not in history[0]) and (not n or history[-1].get("final_conclusion") is not None)
+                routed = args.group != "optimized" or context["status"] == "routed"
+                item = {"index": n + 1, "turn_id": turn, "question": question, "correct": same_rows and executed and history_ok and routed, "rows_correct": same_rows, "actual_query_verified": executed, "history_verified": history_ok, "history_count": len(history), "route_status": context["status"], "elapsed_seconds": time.monotonic() - start, "final": final}
+                records.append(item)
+                (folder / "result.json").write_text(json.dumps(provenance, ensure_ascii=False, indent=2) + "\n")
+                print(json.dumps({k: v for k, v in item.items() if k != "final"}, ensure_ascii=False), flush=True)
+                if not item["correct"]:
+                    raise RuntimeError("multi-turn verification failed")
+            provenance["complete"] = True
+        except Exception as error:
+            provenance["complete"] = False
+            provenance["error"] = str(error)
+            raise
+        finally:
+            (folder / "result.json").write_text(json.dumps(provenance, ensure_ascii=False, indent=2) + "\n")
+            if proc.poll() is None:
+                proc.stdin.close()
+                try:
+                    proc.wait(timeout=15)
+                except subprocess.TimeoutExpired:
+                    subprocess.run(["docker", "stop", "--time", "3", name], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    proc.wait(timeout=10)
+            worker.join(timeout=5)
+            print("report=" + str(folder), flush=True)
+
+
+if __name__ == "__main__":
+    main()

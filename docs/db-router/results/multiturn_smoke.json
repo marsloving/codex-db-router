@@ -1,0 +1,177 @@
+{
+  "run_id": "multiturn-20261028T065512Z-5f00c276",
+  "group": "optimized",
+  "git_sha": "456705cf52c1df5a2c8d6f7b4d5acadd9a40c0a4",
+  "dirty": true,
+  "binary_sha256": "47210a1f29564e1375a08c277b1c0b4d785b600338959ebe616d4bc9463ee191",
+  "code_mode_host_sha256": "96bb568c4ce6b1c0ab8cce59be28d9ffdfca61306b2e8245cc010efa96fb5f9e",
+  "image_id": "sha256:7638f57c9027dca919c2a38ded5b35aba58e841c3bafa00d327d07affebec1d8",
+  "model": "gpt-6.1-sol",
+  "complete": true,
+  "source_note": "Executed with uncommitted implementation changes on the recorded base SHA; runtime binary hashes identify the tested build. The subsequent feature commit archives that implementation.",
+  "turns": [
+    {
+      "index": 1,
+      "question": "列出每张调拨单的调出和调入仓库名称。按顺序只返回调拨单号、调出仓库名称、调入仓库名称。",
+      "correct": true,
+      "rows_correct": true,
+      "actual_query_verified": true,
+      "history_verified": true,
+      "history_count": 0,
+      "route_status": "routed",
+      "elapsed_seconds": 24.802214756000467,
+      "row_count": 30,
+      "sql": "SELECT t.transfer_no AS \"调拨单号\", fw.warehouse_name AS \"调出仓库名称\", tw.warehouse_name AS \"调入仓库名称\" FROM erp_supply.stock_transfers AS t LEFT JOIN erp_supply.warehouses AS fw ON t.from_warehouse_id = fw.id LEFT JOIN erp_supply.warehouses AS tw ON t.to_warehouse_id = tw.id ORDER BY t.transfer_no",
+      "routing_history": [],
+      "sqwish_elapsed_ms": 2158,
+      "sqwish_http_attempts": 1
+    },
+    {
+      "index": 2,
+      "question": "只看调拨单号 STOCK_TRANSFERS-0001，列还是刚才那三列。",
+      "correct": true,
+      "rows_correct": true,
+      "actual_query_verified": true,
+      "history_verified": true,
+      "history_count": 1,
+      "route_status": "routed",
+      "elapsed_seconds": 10.851454640000156,
+      "row_count": 1,
+      "sql": "SELECT t.transfer_no AS \"调拨单号\", fw.warehouse_name AS \"调出仓库名称\", tw.warehouse_name AS \"调入仓库名称\" FROM erp_supply.stock_transfers AS t LEFT JOIN erp_supply.warehouses AS fw ON t.from_warehouse_id = fw.id LEFT JOIN erp_supply.warehouses AS tw ON t.to_warehouse_id = tw.id WHERE t.transfer_no = 'STOCK_TRANSFERS-0001' ORDER BY t.transfer_no",
+      "routing_history": [
+        {
+          "turn_id": "01a1814a-aae5-7b33-b672-8e5322990e9c",
+          "question": {
+            "text": "列出每张调拨单的调出和调入仓库名称。按顺序只返回调拨单号、调出仓库名称、调入仓库名称。\n请实际调用db_query。最终JSON原样返回实际成功SQL的列和行，不要猜测。",
+            "truncated": false
+          },
+          "status": "query_succeeded",
+          "last_successful_query": {
+            "sql": {
+              "text": "SELECT t.transfer_no AS \"调拨单号\", fw.warehouse_name AS \"调出仓库名称\", tw.warehouse_name AS \"调入仓库名称\" FROM erp_supply.stock_transfers AS t LEFT JOIN erp_supply.warehouses AS fw ON t.from_warehouse_id = fw.id LEFT JOIN erp_supply.warehouses AS tw ON t.to_warehouse_id = tw.id ORDER BY t.transfer_no",
+              "truncated": false
+            },
+            "parameters": [],
+            "parameters_omitted": false,
+            "columns": [
+              {
+                "text": "调拨单号",
+                "truncated": false
+              },
+              {
+                "text": "调出仓库名称",
+                "truncated": false
+              },
+              {
+                "text": "调入仓库名称",
+                "truncated": false
+              }
+            ],
+            "columns_truncated": false,
+            "row_count": 30,
+            "result_truncated": false,
+            "result_rows_included": false
+          },
+          "last_query_error": null,
+          "final_conclusion": {
+            "text": "",
+            "truncated": false
+          }
+        }
+      ],
+      "sqwish_elapsed_ms": 1750,
+      "sqwish_http_attempts": 1
+    },
+    {
+      "index": 3,
+      "question": "它的调入仓库名称是什么？只返回调拨单号和调入仓库名称。",
+      "correct": true,
+      "rows_correct": true,
+      "actual_query_verified": true,
+      "history_verified": true,
+      "history_count": 2,
+      "route_status": "routed",
+      "elapsed_seconds": 9.409148533999542,
+      "row_count": 1,
+      "sql": "SELECT t.transfer_no AS \"调拨单号\", w.warehouse_name AS \"调入仓库名称\" FROM erp_supply.stock_transfers AS t LEFT JOIN erp_supply.warehouses AS w ON t.to_warehouse_id = w.id WHERE t.transfer_no = 'STOCK_TRANSFERS-0001'",
+      "routing_history": [
+        {
+          "turn_id": "01a1814a-aae5-7b33-b672-8e5322990e9c",
+          "question": {
+            "text": "列出每张调拨单的调出和调入仓库名称。按顺序只返回调拨单号、调出仓库名称、调入仓库名称。\n请实际调用db_query。最终JSON原样返回实际成功SQL的列和行，不要猜测。",
+            "truncated": false
+          },
+          "status": "query_succeeded",
+          "last_successful_query": {
+            "sql": {
+              "text": "SELECT t.transfer_no AS \"调拨单号\", fw.warehouse_name AS \"调出仓库名称\", tw.warehouse_name AS \"调入仓库名称\" FROM erp_supply.stock_transfers AS t LEFT JOIN erp_supply.warehouses AS fw ON t.from_warehouse_id = fw.id LEFT JOIN erp_supply.warehouses AS tw ON t.to_warehouse_id = tw.id ORDER BY t.transfer_no",
+              "truncated": false
+            },
+            "parameters": [],
+            "parameters_omitted": false,
+            "columns": [
+              {
+                "text": "调拨单号",
+                "truncated": false
+              },
+              {
+                "text": "调出仓库名称",
+                "truncated": false
+              },
+              {
+                "text": "调入仓库名称",
+                "truncated": false
+              }
+            ],
+            "columns_truncated": false,
+            "row_count": 30,
+            "result_truncated": false,
+            "result_rows_included": false
+          },
+          "last_query_error": null
+        },
+        {
+          "turn_id": "01a1814b-118a-7c72-abb5-9b6d3692c2d9",
+          "question": {
+            "text": "只看调拨单号 STOCK_TRANSFERS-0001，列还是刚才那三列。\n请实际调用db_query。最终JSON原样返回实际成功SQL的列和行，不要猜测。",
+            "truncated": false
+          },
+          "status": "query_succeeded",
+          "last_successful_query": {
+            "sql": {
+              "text": "SELECT t.transfer_no AS \"调拨单号\", fw.warehouse_name AS \"调出仓库名称\", tw.warehouse_name AS \"调入仓库名称\" FROM erp_supply.stock_transfers AS t LEFT JOIN erp_supply.warehouses AS fw ON t.from_warehouse_id = fw.id LEFT JOIN erp_supply.warehouses AS tw ON t.to_warehouse_id = tw.id WHERE t.transfer_no = 'STOCK_TRANSFERS-0001' ORDER BY t.transfer_no",
+              "truncated": false
+            },
+            "parameters": [],
+            "parameters_omitted": false,
+            "columns": [
+              {
+                "text": "调拨单号",
+                "truncated": false
+              },
+              {
+                "text": "调出仓库名称",
+                "truncated": false
+              },
+              {
+                "text": "调入仓库名称",
+                "truncated": false
+              }
+            ],
+            "columns_truncated": false,
+            "row_count": 1,
+            "result_truncated": false,
+            "result_rows_included": false
+          },
+          "last_query_error": null,
+          "final_conclusion": {
+            "text": "",
+            "truncated": false
+          }
+        }
+      ],
+      "sqwish_elapsed_ms": 1495,
+      "sqwish_http_attempts": 1
+    }
+  ]
+}

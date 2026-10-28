@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Open the database-enabled Codex TUI in a dedicated persistent container."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -41,6 +42,12 @@ def main():
         processes = subprocess.check_output(["docker", "top", NAME, "-eo", "comm"], text=True)
         if "codex" in processes.split():
             raise SystemExit("此交互容器已有 Codex 在运行，请先退出原会话，避免并发改写同一运行配置。")
+        runtime = subprocess.check_output(["docker", "exec", NAME, "sha256sum", "/usr/local/bin/codex", "/usr/local/bin/codex-code-mode-host"], text=True)
+        mounted = [line.split()[0] for line in runtime.splitlines()]
+        current = [hashlib.sha256((binary / name).read_bytes()).hexdigest() for name in ("codex", "codex-code-mode-host")]
+        if mounted != current:
+            # The container is idle: remount replaced binary files, retaining all bind-mounted history.
+            subprocess.run(["docker", "restart", NAME], check=True, stdout=subprocess.DEVNULL)
     target = home / "auth.json"
     if target.exists():
         target.chmod(0o600)
@@ -53,7 +60,7 @@ def main():
     if not existing or not existing["State"]["Running"]:
         subprocess.run(["docker", "start", NAME], check=True, stdout=subprocess.DEVNULL)
     print("容器：" + NAME + "；模型：gpt-6.1-sol；选表路由：开启。", flush=True)
-    print("请直接输入数据库问题；独立问题建议 /new。多轮追问尚未验收。", flush=True)
+    print("请直接输入数据库问题，可在同一线程追问；/new 开始独立话题。最近两轮路由状态在本次进程内维护。", flush=True)
     command = ["bash"] if args.shell else ["codex", "--strict-config", "--no-daemon"]
     raise SystemExit(subprocess.call(["docker", "exec", "-it", "--env-file", str(ROOT / "db-router/.env"), NAME, *command]))
 

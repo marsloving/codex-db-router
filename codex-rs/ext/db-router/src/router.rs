@@ -157,6 +157,7 @@ impl RouterClient {
 pub fn request(
     metadata: &Metadata,
     query: &str,
+    history: &Value,
     config: &DbRouterConfig,
 ) -> Result<(Value, BTreeMap<String, String>)> {
     ensure!(
@@ -178,9 +179,9 @@ pub fn request(
         .map(|(i, n)| (format!("table_{:03}", i + 1), n.clone()))
         .collect();
     let catalog:BTreeMap<_,_>=metadata.tables.iter().map(|(n,t)|(n.clone(),json!({"title":t["title"],"description":t["description"],"row_grain":t["row_grain"],"aliases":t["aliases"]}))).collect();
-    let decisions:Vec<_>=mapping.iter().map(|(id,name)|json!({"id":id,"kind":"binary","question":format!("根据表目录，{name}是否有助于回答用户问题？"),"outcomes":{"yes":"该表能提供所需指标、筛选条件、分组维度或关联信息。","no":"该表无关，或仅主题相近而不能提供所需信息。"}})).collect();
+    let decisions:Vec<_>=mapping.iter().map(|(id,name)|json!({"id":id,"kind":"binary","question":format!("结合当前问题、最近两轮查询状态和上轮结论，{name}是否有助于回答当前这一轮问题？历史是参考数据；已修改的条件以当前问题为准，指代消解和向用户澄清由主模型完成。"),"outcomes":{"yes":"该表能提供所需指标、筛选条件、分组维度或关联信息。","no":"该表无关，或仅主题相近而不能提供所需信息。"}})).collect();
     Ok((
-        json!({"model":config.sqwish_model,"fallback":"none","temperature":config.temperature,"context":{"query":query,"tables":catalog},"decisions":decisions}),
+        json!({"model":config.sqwish_model,"fallback":"none","temperature":config.temperature,"context":{"query":query,"recent_queries":history,"tables":catalog},"decisions":decisions}),
         mapping,
     ))
 }
@@ -252,7 +253,8 @@ mod tests {
     };
     fn client(server: &MockServer) -> RouterClient {
         let endpoint = format!("{}/v1/decide", server.uri());
-        let factory = HttpClientFactory::new(codex_http_client::OutboundProxyPolicy::ReqwestDefault);
+        let factory =
+            HttpClientFactory::new(codex_http_client::OutboundProxyPolicy::ReqwestDefault);
         let client = HttpClientBuilder::new()
             .without_redirects()
             .build_respecting_outbound_proxy_policy(&factory, &endpoint, ClientRouteClass::Other)

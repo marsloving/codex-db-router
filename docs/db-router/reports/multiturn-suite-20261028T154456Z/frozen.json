@@ -1,0 +1,22 @@
+{
+  "git_sha": "0880bb03b1eb59fdb049edfbc951033c04e13e5e",
+  "binary_sha256": "47210a1f29564e1375a08c277b1c0b4d785b600338959ebe616d4bc9463ee191",
+  "host_sha256": "96bb568c4ce6b1c0ab8cce59be28d9ffdfca61306b2e8245cc010efa96fb5f9e",
+  "benchmark_sha256": "9bff369eef3f8e65c0ef41e2e873b57c8de8e0ef91ad2ae4aff0e6052b7046f3",
+  "metadata_sha256": "8128530a88e2ca6cc6b04fc6079e9fe3129e2c296f4c150b6745b77b06f8dc0c",
+  "model": "gpt-6.1-terra",
+  "reasoning": "low",
+  "output_format": "schema",
+  "guards": {
+    "max_bytes": 262144,
+    "max_outside_string_whitespace": 4096
+  },
+  "runtime_source": "8756c629f6",
+  "repetitions": 3,
+  "workers": 1,
+  "database_sha256": {
+    "finance.sqlite": "2e8f3aaad95025d69da62f28f5096f4fd7780707c1e57da3e98ece40ea6fbd3c",
+    "crm_sales.sqlite": "bfacaad6e3c7e79c2a4dff81955899b9f2580ad50a3832f5f7b5637e438f230e",
+    "erp_supply.sqlite": "ffc6125a566b92cd5e448609402501455252a17359aca44bc7b910ad28f208e4"
+  }
+}

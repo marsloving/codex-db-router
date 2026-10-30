@@ -1,0 +1,91 @@
+{
+  "git_sha": "000ebdda5a3b33a0141b7779e3bb0d3faa7b32f3",
+  "complete": false,
+  "sessions": 7,
+  "planned_turns": 120,
+  "groups": {
+    "baseline": {
+      "sessions": 3,
+      "completed_turns": 12,
+      "correct_turns": 12,
+      "correct_sessions": 3,
+      "history_invariants_passed": 12,
+      "median_round_seconds": 6.395325325498561,
+      "p95_round_seconds": 17.727003606996732,
+      "median_startup_seconds": 3.7247324279960594,
+      "main_model": {
+        "responses": 24,
+        "observed_attempts": 24,
+        "usage_unknown_attempt_notices": 0,
+        "duplicate_records_ignored": 0,
+        "conflicting_response_records": 0,
+        "input_tokens": 2496209,
+        "output_tokens": 3244,
+        "output_usage_coverage": 1.0,
+        "input_usage_coverage": 1.0,
+        "cache_usage_coverage": 1.0,
+        "cache_hit_request_rate": 0.875,
+        "weighted_cached_token_ratio": 0.8034199059453756,
+        "cached_input_tokens": 2005504,
+        "cache_write_input_tokens": 0,
+        "cache_write_usage_coverage": 1.0,
+        "invalid_cache_counts": 0
+      },
+      "sqwish": {
+        "route_calls": 0,
+        "http_attempts": 0,
+        "responses": 0,
+        "input_tokens": null,
+        "charge_usd": "0",
+        "known_charge_usd": "0",
+        "charge_coverage": null,
+        "fallback_count": 0
+      }
+    },
+    "optimized": {
+      "sessions": 4,
+      "completed_turns": 14,
+      "correct_turns": 14,
+      "correct_sessions": 3,
+      "history_invariants_passed": 14,
+      "median_round_seconds": 7.408583344000363,
+      "p95_round_seconds": 20.96808577599586,
+      "median_startup_seconds": 3.9522267999964242,
+      "main_model": {
+        "responses": 31,
+        "observed_attempts": 32,
+        "usage_unknown_attempt_notices": 1,
+        "duplicate_records_ignored": 0,
+        "conflicting_response_records": 0,
+        "input_tokens": 878384,
+        "output_tokens": 3921,
+        "output_usage_coverage": 0.96875,
+        "input_usage_coverage": 0.96875,
+        "cache_usage_coverage": 0.96875,
+        "cache_hit_request_rate": 0.9032258064516129,
+        "weighted_cached_token_ratio": 0.8313448332392211,
+        "cached_input_tokens": 730240,
+        "cache_write_input_tokens": 0,
+        "cache_write_usage_coverage": 0.96875,
+        "invalid_cache_counts": 0
+      },
+      "sqwish": {
+        "route_calls": 15,
+        "http_attempts": 15,
+        "responses": 15,
+        "input_tokens": 133843,
+        "charge_usd": "0.002676860",
+        "known_charge_usd": "0.002676860",
+        "charge_coverage": 1.0,
+        "fallback_count": 0
+      }
+    }
+  },
+  "fatal": [
+    {
+      "case": "M04",
+      "group": "optimized",
+      "error": ""
+    }
+  ]
+}

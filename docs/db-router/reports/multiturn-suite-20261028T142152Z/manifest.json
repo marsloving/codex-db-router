@@ -1,0 +1,3286 @@
+{
+  "git_sha": "000ebdda5a3b33a0141b7779e3bb0d3faa7b32f3",
+  "binary_sha256": "47210a1f29564e1375a08c277b1c0b4d785b600338959ebe616d4bc9463ee191",
+  "planned_sessions": 30,
+  "planned_turns": 120,
+  "runs": [
+    {
+      "run_id": "multiturn-20261028T142153Z-b5006cbe",
+      "group": "baseline",
+      "scenario": "M01",
+      "git_sha": "000ebdda5a3b33a0141b7779e3bb0d3faa7b32f3",
+      "dirty": false,
+      "binary_sha256": "47210a1f29564e1375a08c277b1c0b4d785b600338959ebe616d4bc9463ee191",
+      "code_mode_host_sha256": "96bb568c4ce6b1c0ab8cce59be28d9ffdfca61306b2e8245cc010efa96fb5f9e",
+      "image_id": "sha256:7638f57c9027dca919c2a38ded5b35aba58e841c3bafa00d327d07affebec1d8",
+      "model": "gpt-6.1-terra",
+      "reasoning": "low",
+      "turns": [
+        {
+          "index": 1,
+          "turn_id": "01a182e3-aa16-7c32-bc48-0a552c288698",
+          "question": "列出调拨单号为STOCK_TRANSFERS-0001和STOCK_TRANSFERS-0002这两张单的调出与调入仓库名称，按顺序只返回调拨单号、调出仓库名称、调入仓库名称。",
+          "correct": true,
+          "rows_correct": true,
+          "actual_query_verified": true,
+          "history_verified": true,
+          "history_count": 0,
+          "route_status": "baseline",
+          "elapsed_seconds": 17.727003606996732,
+          "final": {
+            "sql": "SELECT t.transfer_no AS 调拨单号, f.warehouse_name AS 调出仓库名称, w.warehouse_name AS 调入仓库名称 FROM erp_supply.stock_transfers AS t LEFT JOIN erp_supply.warehouses AS f ON t.from_warehouse_id = f.id LEFT JOIN erp_supply.warehouses AS w ON t.to_warehouse_id = w.id WHERE t.transfer_no IN ('STOCK_TRANSFERS-0001', 'STOCK_TRANSFERS-0002') ORDER BY t.transfer_no",
+            "columns": [
+              "调拨单号",
+              "调出仓库名称",
+              "调入仓库名称"
+            ],
+            "rows": [
+              [
+                "STOCK_TRANSFERS-0001",
+                "仓库-warehouse_name-01",
+                "仓库-warehouse_name-02"
+              ],
+              [
+                "STOCK_TRANSFERS-0002",
+                "仓库-warehouse_name-02",
+                "仓库-warehouse_name-03"
+              ]
+            ],
+            "answer": ""
+          },
+          "main_model": {
+            "responses": 2,
+            "observed_attempts": 2,
+            "usage_unknown_attempt_notices": 0,
+            "duplicate_records_ignored": 0,
+            "conflicting_response_records": 0,
+            "input_tokens": 92135,
+            "output_tokens": 362,
+            "output_usage_coverage": 1.0,
+            "input_usage_coverage": 1.0,
+            "cache_usage_coverage": 1.0,
+            "cache_hit_request_rate": 0.5,
+            "weighted_cached_token_ratio": 0.4973571389808433,
+            "cached_input_tokens": 45824,
+            "cache_write_input_tokens": 0,
+            "cache_write_usage_coverage": 1.0,
+            "invalid_cache_counts": 0,
+            "per_response": [
+              {
+                "response_id": "resp_0b0a7802e25e09fe016ae20514f96c819b80af9f03b0f815d2",
+                "input_tokens": 45932,
+                "output_tokens": 157,
+                "cached_input_tokens": 0,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 45932,
+                "cache_usage_available": true,
+                "cache_hit": false,
+                "cached_token_ratio": 0.0
+              },
+              {
+                "response_id": "resp_0b0a7802e25e09fe016ae20517c040819ba76ffd5d1193d705",
+                "input_tokens": 46203,
+                "output_tokens": 205,
+                "cached_input_tokens": 45824,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 379,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.9917970694543644
+              }
+            ]
+          },
+          "sqwish": {
+            "route_calls": 0,
+            "http_attempts": 0,
+            "responses": 0,
+            "input_tokens": null,
+            "charge_usd": "0",
+            "known_charge_usd": "0",
+            "charge_coverage": null,
+            "fallback_count": 0
+          },
+          "context_bytes": 163103,
+          "table_count": 60,
+          "sql_elapsed_ms": 6,
+          "schema_calls": 0,
+          "query_calls": 1
+        },
+        {
+          "index": 2,
+          "turn_id": "01a182e3-ef54-7c32-8d66-f4e1a8782a38",
+          "question": "只看其中STOCK_TRANSFERS-0002那张，列还是刚才那三列。",
+          "correct": true,
+          "rows_correct": true,
+          "actual_query_verified": true,
+          "history_verified": true,
+          "history_count": 1,
+          "route_status": "baseline",
+          "elapsed_seconds": 5.928850247997616,
+          "final": {
+            "sql": "SELECT t.transfer_no AS 调拨单号, f.warehouse_name AS 调出仓库名称, w.warehouse_name AS 调入仓库名称 FROM erp_supply.stock_transfers AS t LEFT JOIN erp_supply.warehouses AS f ON t.from_warehouse_id = f.id LEFT JOIN erp_supply.warehouses AS w ON t.to_warehouse_id = w.id WHERE t.transfer_no = 'STOCK_TRANSFERS-0002'",
+            "columns": [
+              "调拨单号",
+              "调出仓库名称",
+              "调入仓库名称"
+            ],
+            "rows": [
+              [
+                "STOCK_TRANSFERS-0002",
+                "仓库-warehouse_name-02",
+                "仓库-warehouse_name-03"
+              ]
+            ],
+            "answer": ""
+          },
+          "main_model": {
+            "responses": 2,
+            "observed_attempts": 2,
+            "usage_unknown_attempt_notices": 0,
+            "duplicate_records_ignored": 0,
+            "conflicting_response_records": 0,
+            "input_tokens": 169386,
+            "output_tokens": 300,
+            "output_usage_coverage": 1.0,
+            "input_usage_coverage": 1.0,
+            "cache_usage_coverage": 1.0,
+            "cache_hit_request_rate": 1.0,
+            "weighted_cached_token_ratio": 0.770028219569504,
+            "cached_input_tokens": 130432,
+            "cache_write_input_tokens": 0,
+            "cache_write_usage_coverage": 1.0,
+            "invalid_cache_counts": 0,
+            "per_response": [
+              {
+                "response_id": "resp_0b0a7802e25e09fe016ae2051b3eb8819ba2eee9ad1999de53",
+                "input_tokens": 84581,
+                "output_tokens": 136,
+                "cached_input_tokens": 46080,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 38501,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.5448032063938709
+              },
+              {
+                "response_id": "resp_0b0a7802e25e09fe016ae2051e7314819ba7d0df0092d90da8",
+                "input_tokens": 84805,
+                "output_tokens": 164,
+                "cached_input_tokens": 84352,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 453,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.9946583338246565
+              }
+            ]
+          },
+          "sqwish": {
+            "route_calls": 0,
+            "http_attempts": 0,
+            "responses": 0,
+            "input_tokens": null,
+            "charge_usd": "0",
+            "known_charge_usd": "0",
+            "charge_coverage": null,
+            "fallback_count": 0
+          },
+          "context_bytes": 163103,
+          "table_count": 60,
+          "sql_elapsed_ms": 1,
+          "schema_calls": 0,
+          "query_calls": 1
+        },
+        {
+          "index": 3,
+          "turn_id": "01a182e4-067e-7f50-ae3f-b7ac342d643c",
+          "question": "它的调入仓库编码是什么？按顺序只返回调拨单号、调入仓库编码。",
+          "correct": true,
+          "rows_correct": true,
+          "actual_query_verified": true,
+          "history_verified": true,
+          "history_count": 2,
+          "route_status": "baseline",
+          "elapsed_seconds": 6.20180220399925,
+          "final": {
+            "sql": "SELECT t.transfer_no AS 调拨单号, w.warehouse_code AS 调入仓库编码 FROM erp_supply.stock_transfers AS t LEFT JOIN erp_supply.warehouses AS w ON t.to_warehouse_id = w.id WHERE t.transfer_no = 'STOCK_TRANSFERS-0002'",
+            "columns": [
+              "调拨单号",
+              "调入仓库编码"
+            ],
+            "rows": [
+              [
+                "STOCK_TRANSFERS-0002",
+                "WAREHOUSES-0003"
+              ]
+            ],
+            "answer": ""
+          },
+          "main_model": {
+            "responses": 2,
+            "observed_attempts": 2,
+            "usage_unknown_attempt_notices": 0,
+            "duplicate_records_ignored": 0,
+            "conflicting_response_records": 0,
+            "input_tokens": 246473,
+            "output_tokens": 229,
+            "output_usage_coverage": 1.0,
+            "input_usage_coverage": 1.0,
+            "cache_usage_coverage": 1.0,
+            "cache_hit_request_rate": 1.0,
+            "weighted_cached_token_ratio": 0.842347843374325,
+            "cached_input_tokens": 207616,
+            "cache_write_input_tokens": 0,
+            "cache_write_usage_coverage": 1.0,
+            "invalid_cache_counts": 0,
+            "per_response": [
+              {
+                "response_id": "resp_0b0a7802e25e09fe016ae2052121d8819ba33f2585c0c0f1ba",
+                "input_tokens": 123145,
+                "output_tokens": 109,
+                "cached_input_tokens": 84608,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 38537,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.6870599699541191
+              },
+              {
+                "response_id": "resp_0b0a7802e25e09fe016ae20523e0fc819b9caa9861fa28fc27",
+                "input_tokens": 123328,
+                "output_tokens": 120,
+                "cached_input_tokens": 123008,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 320,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.9974052932018682
+              }
+            ]
+          },
+          "sqwish": {
+            "route_calls": 0,
+            "http_attempts": 0,
+            "responses": 0,
+            "input_tokens": null,
+            "charge_usd": "0",
+            "known_charge_usd": "0",
+            "charge_coverage": null,
+            "fallback_count": 0
+          },
+          "context_bytes": 163103,
+          "table_count": 60,
+          "sql_elapsed_ms": 1,
+          "schema_calls": 0,
+          "query_calls": 1
+        },
+        {
+          "index": 4,
+          "turn_id": "01a182e4-2254-7643-83a8-36ac336a12fa",
+          "question": "那调出仓库呢？同样按顺序只返回调拨单号、调出仓库编码。",
+          "correct": true,
+          "rows_correct": true,
+          "actual_query_verified": true,
+          "history_verified": true,
+          "history_count": 2,
+          "route_status": "baseline",
+          "elapsed_seconds": 5.114415806994657,
+          "final": {
+            "sql": "SELECT t.transfer_no AS 调拨单号, w.warehouse_code AS 调出仓库编码 FROM erp_supply.stock_transfers AS t LEFT JOIN erp_supply.warehouses AS w ON t.from_warehouse_id = w.id WHERE t.transfer_no = 'STOCK_TRANSFERS-0002'",
+            "columns": [
+              "调拨单号",
+              "调出仓库编码"
+            ],
+            "rows": [
+              [
+                "STOCK_TRANSFERS-0002",
+                "WAREHOUSES-0002"
+              ]
+            ],
+            "answer": ""
+          },
+          "main_model": {
+            "responses": 2,
+            "observed_attempts": 2,
+            "usage_unknown_attempt_notices": 0,
+            "duplicate_records_ignored": 0,
+            "conflicting_response_records": 0,
+            "input_tokens": 327271,
+            "output_tokens": 229,
+            "output_usage_coverage": 1.0,
+            "input_usage_coverage": 1.0,
+            "cache_usage_coverage": 1.0,
+            "cache_hit_request_rate": 1.0,
+            "weighted_cached_token_ratio": 0.8753112863651225,
+            "cached_input_tokens": 286464,
+            "cache_write_input_tokens": 0,
+            "cache_write_usage_coverage": 1.0,
+            "invalid_cache_counts": 0,
+            "per_response": [
+              {
+                "response_id": "resp_0b0a7802e25e09fe016ae20527b1a8819bb2471d1c433718f2",
+                "input_tokens": 163544,
+                "output_tokens": 109,
+                "cached_input_tokens": 123136,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 40408,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.7529227608472338
+              },
+              {
+                "response_id": "resp_0b0a7802e25e09fe016ae2052a46e8819b871589bc6339e275",
+                "input_tokens": 163727,
+                "output_tokens": 120,
+                "cached_input_tokens": 163328,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 399,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.9975630164847582
+              }
+            ]
+          },
+          "sqwish": {
+            "route_calls": 0,
+            "http_attempts": 0,
+            "responses": 0,
+            "input_tokens": null,
+            "charge_usd": "0",
+            "known_charge_usd": "0",
+            "charge_coverage": null,
+            "fallback_count": 0
+          },
+          "context_bytes": 163103,
+          "table_count": 60,
+          "sql_elapsed_ms": 1,
+          "schema_calls": 0,
+          "query_calls": 1
+        }
+      ],
+      "startup_seconds": 4.104488734999904,
+      "complete": true,
+      "session_seconds": 39.50065123600507,
+      "main_model": {
+        "responses": 8,
+        "observed_attempts": 8,
+        "usage_unknown_attempt_notices": 0,
+        "duplicate_records_ignored": 0,
+        "conflicting_response_records": 0,
+        "input_tokens": 835265,
+        "output_tokens": 1120,
+        "output_usage_coverage": 1.0,
+        "input_usage_coverage": 1.0,
+        "cache_usage_coverage": 1.0,
+        "cache_hit_request_rate": 0.875,
+        "weighted_cached_token_ratio": 0.8025429055449468,
+        "cached_input_tokens": 670336,
+        "cache_write_input_tokens": 0,
+        "cache_write_usage_coverage": 1.0,
+        "invalid_cache_counts": 0,
+        "per_response": [
+          {
+            "response_id": "resp_0b0a7802e25e09fe016ae20514f96c819b80af9f03b0f815d2",
+            "input_tokens": 45932,
+            "output_tokens": 157,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 45932,
+            "cache_usage_available": true,
+            "cache_hit": false,
+            "cached_token_ratio": 0.0
+          },
+          {
+            "response_id": "resp_0b0a7802e25e09fe016ae20517c040819ba76ffd5d1193d705",
+            "input_tokens": 46203,
+            "output_tokens": 205,
+            "cached_input_tokens": 45824,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 379,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.9917970694543644
+          },
+          {
+            "response_id": "resp_0b0a7802e25e09fe016ae2051b3eb8819ba2eee9ad1999de53",
+            "input_tokens": 84581,
+            "output_tokens": 136,
+            "cached_input_tokens": 46080,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 38501,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.5448032063938709
+          },
+          {
+            "response_id": "resp_0b0a7802e25e09fe016ae2051e7314819ba7d0df0092d90da8",
+            "input_tokens": 84805,
+            "output_tokens": 164,
+            "cached_input_tokens": 84352,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 453,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.9946583338246565
+          },
+          {
+            "response_id": "resp_0b0a7802e25e09fe016ae2052121d8819ba33f2585c0c0f1ba",
+            "input_tokens": 123145,
+            "output_tokens": 109,
+            "cached_input_tokens": 84608,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 38537,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.6870599699541191
+          },
+          {
+            "response_id": "resp_0b0a7802e25e09fe016ae20523e0fc819b9caa9861fa28fc27",
+            "input_tokens": 123328,
+            "output_tokens": 120,
+            "cached_input_tokens": 123008,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 320,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.9974052932018682
+          },
+          {
+            "response_id": "resp_0b0a7802e25e09fe016ae20527b1a8819bb2471d1c433718f2",
+            "input_tokens": 163544,
+            "output_tokens": 109,
+            "cached_input_tokens": 123136,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 40408,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.7529227608472338
+          },
+          {
+            "response_id": "resp_0b0a7802e25e09fe016ae2052a46e8819b871589bc6339e275",
+            "input_tokens": 163727,
+            "output_tokens": 120,
+            "cached_input_tokens": 163328,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 399,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.9975630164847582
+          }
+        ]
+      },
+      "sqwish": {
+        "route_calls": 0,
+        "http_attempts": 0,
+        "responses": 0,
+        "input_tokens": null,
+        "charge_usd": "0",
+        "known_charge_usd": "0",
+        "charge_coverage": null,
+        "fallback_count": 0
+      },
+      "repetition": 1,
+      "report_dir": "/home/marsloving/projects/codex-db-router/db-router/reports/multiturn-20261028T142153Z-b5006cbe"
+    },
+    {
+      "run_id": "multiturn-20261028T142237Z-f386bcac",
+      "group": "optimized",
+      "scenario": "M01",
+      "git_sha": "000ebdda5a3b33a0141b7779e3bb0d3faa7b32f3",
+      "dirty": false,
+      "binary_sha256": "47210a1f29564e1375a08c277b1c0b4d785b600338959ebe616d4bc9463ee191",
+      "code_mode_host_sha256": "96bb568c4ce6b1c0ab8cce59be28d9ffdfca61306b2e8245cc010efa96fb5f9e",
+      "image_id": "sha256:7638f57c9027dca919c2a38ded5b35aba58e841c3bafa00d327d07affebec1d8",
+      "model": "gpt-6.1-terra",
+      "reasoning": "low",
+      "turns": [
+        {
+          "index": 1,
+          "turn_id": "01a182e4-4855-7c33-8d33-99f13c6e7515",
+          "question": "列出调拨单号为STOCK_TRANSFERS-0001和STOCK_TRANSFERS-0002这两张单的调出与调入仓库名称，按顺序只返回调拨单号、调出仓库名称、调入仓库名称。",
+          "correct": true,
+          "rows_correct": true,
+          "actual_query_verified": true,
+          "history_verified": true,
+          "history_count": 0,
+          "route_status": "routed",
+          "elapsed_seconds": 15.65812173300219,
+          "final": {
+            "sql": "SELECT t.transfer_no AS 调拨单号, f.warehouse_name AS 调出仓库名称, w.warehouse_name AS 调入仓库名称 FROM erp_supply.stock_transfers AS t LEFT JOIN erp_supply.warehouses AS f ON t.from_warehouse_id = f.id LEFT JOIN erp_supply.warehouses AS w ON t.to_warehouse_id = w.id WHERE t.transfer_no IN ('STOCK_TRANSFERS-0001', 'STOCK_TRANSFERS-0002') ORDER BY t.transfer_no",
+            "columns": [
+              "调拨单号",
+              "调出仓库名称",
+              "调入仓库名称"
+            ],
+            "rows": [
+              [
+                "STOCK_TRANSFERS-0001",
+                "仓库-warehouse_name-01",
+                "仓库-warehouse_name-02"
+              ],
+              [
+                "STOCK_TRANSFERS-0002",
+                "仓库-warehouse_name-02",
+                "仓库-warehouse_name-03"
+              ]
+            ],
+            "answer": ""
+          },
+          "main_model": {
+            "responses": 2,
+            "observed_attempts": 2,
+            "usage_unknown_attempt_notices": 0,
+            "duplicate_records_ignored": 0,
+            "conflicting_response_records": 0,
+            "input_tokens": 27652,
+            "output_tokens": 364,
+            "output_usage_coverage": 1.0,
+            "input_usage_coverage": 1.0,
+            "cache_usage_coverage": 1.0,
+            "cache_hit_request_rate": 0.5,
+            "weighted_cached_token_ratio": 0.4906697526399537,
+            "cached_input_tokens": 13568,
+            "cache_write_input_tokens": 0,
+            "cache_write_usage_coverage": 1.0,
+            "invalid_cache_counts": 0,
+            "per_response": [
+              {
+                "response_id": "resp_06ed246a69e51554016ae2053bb82c81999f80909e98d9d229",
+                "input_tokens": 13688,
+                "output_tokens": 162,
+                "cached_input_tokens": 0,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 13688,
+                "cache_usage_available": true,
+                "cache_hit": false,
+                "cached_token_ratio": 0.0
+              },
+              {
+                "response_id": "resp_06ed246a69e51554016ae2053e45788199897f24b64242bd41",
+                "input_tokens": 13964,
+                "output_tokens": 202,
+                "cached_input_tokens": 13568,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 396,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.9716413635061587
+              }
+            ]
+          },
+          "sqwish": {
+            "route_calls": 1,
+            "http_attempts": 1,
+            "responses": 1,
+            "input_tokens": 8527,
+            "charge_usd": "0.000170540",
+            "known_charge_usd": "0.000170540",
+            "charge_coverage": 1.0,
+            "fallback_count": 0
+          },
+          "context_bytes": 24522,
+          "table_count": 9,
+          "sql_elapsed_ms": 0,
+          "schema_calls": 0,
+          "query_calls": 1
+        },
+        {
+          "index": 2,
+          "turn_id": "01a182e4-8577-71b2-9dbb-5d0f3899a371",
+          "question": "只看其中STOCK_TRANSFERS-0002那张，列还是刚才那三列。",
+          "correct": true,
+          "rows_correct": true,
+          "actual_query_verified": true,
+          "history_verified": true,
+          "history_count": 1,
+          "route_status": "routed",
+          "elapsed_seconds": 10.572455370995158,
+          "final": {
+            "sql": "SELECT t.transfer_no AS 调拨单号, f.warehouse_name AS 调出仓库名称, w.warehouse_name AS 调入仓库名称 FROM erp_supply.stock_transfers AS t LEFT JOIN erp_supply.warehouses AS f ON t.from_warehouse_id = f.id LEFT JOIN erp_supply.warehouses AS w ON t.to_warehouse_id = w.id WHERE t.transfer_no = 'STOCK_TRANSFERS-0002'",
+            "columns": [
+              "调拨单号",
+              "调出仓库名称",
+              "调入仓库名称"
+            ],
+            "rows": [
+              [
+                "STOCK_TRANSFERS-0002",
+                "仓库-warehouse_name-02",
+                "仓库-warehouse_name-03"
+              ]
+            ],
+            "answer": ""
+          },
+          "main_model": {
+            "responses": 2,
+            "observed_attempts": 2,
+            "usage_unknown_attempt_notices": 0,
+            "duplicate_records_ignored": 0,
+            "conflicting_response_records": 0,
+            "input_tokens": 40420,
+            "output_tokens": 302,
+            "output_usage_coverage": 1.0,
+            "input_usage_coverage": 1.0,
+            "cache_usage_coverage": 1.0,
+            "cache_hit_request_rate": 1.0,
+            "weighted_cached_token_ratio": 0.8360217714002969,
+            "cached_input_tokens": 33792,
+            "cache_write_input_tokens": 0,
+            "cache_write_usage_coverage": 1.0,
+            "invalid_cache_counts": 0,
+            "per_response": [
+              {
+                "response_id": "resp_06ed246a69e51554016ae205440ccc8199accf9a985080bf5e",
+                "input_tokens": 20095,
+                "output_tokens": 142,
+                "cached_input_tokens": 13824,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 6271,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.6879323214730032
+              },
+              {
+                "response_id": "resp_06ed246a69e51554016ae2054830ec8199a221a2be81d7d3f9",
+                "input_tokens": 20325,
+                "output_tokens": 160,
+                "cached_input_tokens": 19968,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 357,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.9824354243542436
+              }
+            ]
+          },
+          "sqwish": {
+            "route_calls": 1,
+            "http_attempts": 1,
+            "responses": 1,
+            "input_tokens": 8926,
+            "charge_usd": "0.000178520",
+            "known_charge_usd": "0.000178520",
+            "charge_coverage": 1.0,
+            "fallback_count": 0
+          },
+          "context_bytes": 24522,
+          "table_count": 9,
+          "sql_elapsed_ms": 1,
+          "schema_calls": 0,
+          "query_calls": 1
+        },
+        {
+          "index": 3,
+          "turn_id": "01a182e4-b146-7d70-8e6b-c39b396a2e71",
+          "question": "它的调入仓库编码是什么？按顺序只返回调拨单号、调入仓库编码。",
+          "correct": true,
+          "rows_correct": true,
+          "actual_query_verified": true,
+          "history_verified": true,
+          "history_count": 2,
+          "route_status": "routed",
+          "elapsed_seconds": 6.479601083003217,
+          "final": {
+            "sql": "SELECT t.transfer_no AS 调拨单号, w.warehouse_code AS 调入仓库编码 FROM erp_supply.stock_transfers AS t LEFT JOIN erp_supply.warehouses AS w ON t.to_warehouse_id = w.id WHERE t.transfer_no = 'STOCK_TRANSFERS-0002'",
+            "columns": [
+              "调拨单号",
+              "调入仓库编码"
+            ],
+            "rows": [
+              [
+                "STOCK_TRANSFERS-0002",
+                "WAREHOUSES-0003"
+              ]
+            ],
+            "answer": ""
+          },
+          "main_model": {
+            "responses": 2,
+            "observed_attempts": 2,
+            "usage_unknown_attempt_notices": 0,
+            "duplicate_records_ignored": 0,
+            "conflicting_response_records": 0,
+            "input_tokens": 53022,
+            "output_tokens": 230,
+            "output_usage_coverage": 1.0,
+            "input_usage_coverage": 1.0,
+            "cache_usage_coverage": 1.0,
+            "cache_hit_request_rate": 1.0,
+            "weighted_cached_token_ratio": 0.873901399419109,
+            "cached_input_tokens": 46336,
+            "cache_write_input_tokens": 0,
+            "cache_write_usage_coverage": 1.0,
+            "invalid_cache_counts": 0,
+            "per_response": [
+              {
+                "response_id": "resp_06ed246a69e51554016ae2054e4e2c819985d78d963fbde1a2",
+                "input_tokens": 26417,
+                "output_tokens": 114,
+                "cached_input_tokens": 20096,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 6321,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.760722262179657
+              },
+              {
+                "response_id": "resp_06ed246a69e51554016ae205509138819987cd4ea00cdb1c5d",
+                "input_tokens": 26605,
+                "output_tokens": 116,
+                "cached_input_tokens": 26240,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 365,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.9862807742905468
+              }
+            ]
+          },
+          "sqwish": {
+            "route_calls": 1,
+            "http_attempts": 1,
+            "responses": 1,
+            "input_tokens": 9294,
+            "charge_usd": "0.000185880",
+            "known_charge_usd": "0.000185880",
+            "charge_coverage": 1.0,
+            "fallback_count": 0
+          },
+          "context_bytes": 24522,
+          "table_count": 9,
+          "sql_elapsed_ms": 0,
+          "schema_calls": 0,
+          "query_calls": 1
+        },
+        {
+          "index": 4,
+          "turn_id": "01a182e4-ca97-7372-a843-9f9d8514d7db",
+          "question": "那调出仓库呢？同样按顺序只返回调拨单号、调出仓库编码。",
+          "correct": true,
+          "rows_correct": true,
+          "actual_query_verified": true,
+          "history_verified": true,
+          "history_count": 2,
+          "route_status": "routed",
+          "elapsed_seconds": 7.17320750500221,
+          "final": {
+            "sql": "SELECT t.transfer_no AS 调拨单号, w.warehouse_code AS 调出仓库编码 FROM erp_supply.stock_transfers AS t LEFT JOIN erp_supply.warehouses AS w ON t.from_warehouse_id = w.id WHERE t.transfer_no = 'STOCK_TRANSFERS-0002'",
+            "columns": [
+              "调拨单号",
+              "调出仓库编码"
+            ],
+            "rows": [
+              [
+                "STOCK_TRANSFERS-0002",
+                "WAREHOUSES-0002"
+              ]
+            ],
+            "answer": ""
+          },
+          "main_model": {
+            "responses": 2,
+            "observed_attempts": 2,
+            "usage_unknown_attempt_notices": 0,
+            "duplicate_records_ignored": 0,
+            "conflicting_response_records": 0,
+            "input_tokens": 65494,
+            "output_tokens": 230,
+            "output_usage_coverage": 1.0,
+            "input_usage_coverage": 1.0,
+            "cache_usage_coverage": 1.0,
+            "cache_hit_request_rate": 1.0,
+            "weighted_cached_token_ratio": 0.9009680276055821,
+            "cached_input_tokens": 59008,
+            "cache_write_input_tokens": 0,
+            "cache_write_usage_coverage": 1.0,
+            "invalid_cache_counts": 0,
+            "per_response": [
+              {
+                "response_id": "resp_06ed246a69e51554016ae205550a3881998d35a098dcbf1aa7",
+                "input_tokens": 32653,
+                "output_tokens": 114,
+                "cached_input_tokens": 26496,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 6157,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.8114415214528528
+              },
+              {
+                "response_id": "resp_06ed246a69e51554016ae2055852a48199be1f4f92470fcd75",
+                "input_tokens": 32841,
+                "output_tokens": 116,
+                "cached_input_tokens": 32512,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 329,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.9899820346518072
+              }
+            ]
+          },
+          "sqwish": {
+            "route_calls": 1,
+            "http_attempts": 1,
+            "responses": 1,
+            "input_tokens": 9173,
+            "charge_usd": "0.000183460",
+            "known_charge_usd": "0.000183460",
+            "charge_coverage": 1.0,
+            "fallback_count": 0
+          },
+          "context_bytes": 24522,
+          "table_count": 9,
+          "sql_elapsed_ms": 0,
+          "schema_calls": 0,
+          "query_calls": 1
+        }
+      ],
+      "startup_seconds": 3.5120347359988955,
+      "complete": true,
+      "session_seconds": 43.814246155001456,
+      "main_model": {
+        "responses": 8,
+        "observed_attempts": 8,
+        "usage_unknown_attempt_notices": 0,
+        "duplicate_records_ignored": 0,
+        "conflicting_response_records": 0,
+        "input_tokens": 186588,
+        "output_tokens": 1126,
+        "output_usage_coverage": 1.0,
+        "input_usage_coverage": 1.0,
+        "cache_usage_coverage": 1.0,
+        "cache_hit_request_rate": 0.875,
+        "weighted_cached_token_ratio": 0.8184020408600767,
+        "cached_input_tokens": 152704,
+        "cache_write_input_tokens": 0,
+        "cache_write_usage_coverage": 1.0,
+        "invalid_cache_counts": 0,
+        "per_response": [
+          {
+            "response_id": "resp_06ed246a69e51554016ae2053bb82c81999f80909e98d9d229",
+            "input_tokens": 13688,
+            "output_tokens": 162,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 13688,
+            "cache_usage_available": true,
+            "cache_hit": false,
+            "cached_token_ratio": 0.0
+          },
+          {
+            "response_id": "resp_06ed246a69e51554016ae2053e45788199897f24b64242bd41",
+            "input_tokens": 13964,
+            "output_tokens": 202,
+            "cached_input_tokens": 13568,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 396,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.9716413635061587
+          },
+          {
+            "response_id": "resp_06ed246a69e51554016ae205440ccc8199accf9a985080bf5e",
+            "input_tokens": 20095,
+            "output_tokens": 142,
+            "cached_input_tokens": 13824,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 6271,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.6879323214730032
+          },
+          {
+            "response_id": "resp_06ed246a69e51554016ae2054830ec8199a221a2be81d7d3f9",
+            "input_tokens": 20325,
+            "output_tokens": 160,
+            "cached_input_tokens": 19968,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 357,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.9824354243542436
+          },
+          {
+            "response_id": "resp_06ed246a69e51554016ae2054e4e2c819985d78d963fbde1a2",
+            "input_tokens": 26417,
+            "output_tokens": 114,
+            "cached_input_tokens": 20096,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 6321,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.760722262179657
+          },
+          {
+            "response_id": "resp_06ed246a69e51554016ae205509138819987cd4ea00cdb1c5d",
+            "input_tokens": 26605,
+            "output_tokens": 116,
+            "cached_input_tokens": 26240,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 365,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.9862807742905468
+          },
+          {
+            "response_id": "resp_06ed246a69e51554016ae205550a3881998d35a098dcbf1aa7",
+            "input_tokens": 32653,
+            "output_tokens": 114,
+            "cached_input_tokens": 26496,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 6157,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.8114415214528528
+          },
+          {
+            "response_id": "resp_06ed246a69e51554016ae2055852a48199be1f4f92470fcd75",
+            "input_tokens": 32841,
+            "output_tokens": 116,
+            "cached_input_tokens": 32512,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 329,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.9899820346518072
+          }
+        ]
+      },
+      "sqwish": {
+        "route_calls": 4,
+        "http_attempts": 4,
+        "responses": 4,
+        "input_tokens": 35920,
+        "charge_usd": "0.000718400",
+        "known_charge_usd": "0.000718400",
+        "charge_coverage": 1.0,
+        "fallback_count": 0
+      },
+      "repetition": 1,
+      "report_dir": "/home/marsloving/projects/codex-db-router/db-router/reports/multiturn-20261028T142237Z-f386bcac"
+    },
+    {
+      "run_id": "multiturn-20261028T142322Z-6305801c",
+      "group": "optimized",
+      "scenario": "M02",
+      "git_sha": "000ebdda5a3b33a0141b7779e3bb0d3faa7b32f3",
+      "dirty": false,
+      "binary_sha256": "47210a1f29564e1375a08c277b1c0b4d785b600338959ebe616d4bc9463ee191",
+      "code_mode_host_sha256": "96bb568c4ce6b1c0ab8cce59be28d9ffdfca61306b2e8245cc010efa96fb5f9e",
+      "image_id": "sha256:7638f57c9027dca919c2a38ded5b35aba58e841c3bafa00d327d07affebec1d8",
+      "model": "gpt-6.1-terra",
+      "reasoning": "low",
+      "turns": [
+        {
+          "index": 1,
+          "turn_id": "01a182e4-f8d2-79c0-beaf-d77b8578b79d",
+          "question": "2026年9月有已付款销售订单成交的各区域，销售额分别是多少（按客户所属区域，不扣退货）？只列有成交的区域，按顺序返回区域名称、销售额（分）。",
+          "correct": true,
+          "rows_correct": true,
+          "actual_query_verified": true,
+          "history_verified": true,
+          "history_count": 0,
+          "route_status": "routed",
+          "elapsed_seconds": 20.96808577599586,
+          "final": {
+            "sql": "SELECT r.region_name AS 区域名称, SUM(o.total_cents) AS 销售额_分 FROM crm_sales.orders AS o JOIN crm_sales.customers AS c ON c.id = o.customer_id JOIN crm_sales.regions AS r ON r.id = c.region_id WHERE o.status = 'paid' AND o.order_date >= '2026-09-01' AND o.order_date < '2026-10-01' GROUP BY r.region_name ORDER BY r.region_name",
+            "columns": [
+              "区域名称",
+              "销售额_分"
+            ],
+            "rows": [
+              [
+                "区域08",
+                40400
+              ],
+              [
+                "区域11",
+                46400
+              ],
+              [
+                "区域14",
+                52400
+              ],
+              [
+                "华东",
+                28400
+              ]
+            ],
+            "answer": ""
+          },
+          "main_model": {
+            "responses": 2,
+            "observed_attempts": 2,
+            "usage_unknown_attempt_notices": 0,
+            "duplicate_records_ignored": 0,
+            "conflicting_response_records": 0,
+            "input_tokens": 38125,
+            "output_tokens": 318,
+            "output_usage_coverage": 1.0,
+            "input_usage_coverage": 1.0,
+            "cache_usage_coverage": 1.0,
+            "cache_hit_request_rate": 0.5,
+            "weighted_cached_token_ratio": 0.4935344262295082,
+            "cached_input_tokens": 18816,
+            "cache_write_input_tokens": 0,
+            "cache_write_usage_coverage": 1.0,
+            "invalid_cache_counts": 0,
+            "per_response": [
+              {
+                "response_id": "resp_0316655564889495016ae2056f26dc819ab782027661b2e724",
+                "input_tokens": 18944,
+                "output_tokens": 156,
+                "cached_input_tokens": 0,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 18944,
+                "cache_usage_available": true,
+                "cache_hit": false,
+                "cached_token_ratio": 0.0
+              },
+              {
+                "response_id": "resp_0316655564889495016ae205722b20819aa905b33191d730c6",
+                "input_tokens": 19181,
+                "output_tokens": 162,
+                "cached_input_tokens": 18816,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 365,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.9809707523069704
+              }
+            ]
+          },
+          "sqwish": {
+            "route_calls": 1,
+            "http_attempts": 1,
+            "responses": 1,
+            "input_tokens": 8528,
+            "charge_usd": "0.000170560",
+            "known_charge_usd": "0.000170560",
+            "charge_coverage": 1.0,
+            "fallback_count": 0
+          },
+          "context_bytes": 47347,
+          "table_count": 16,
+          "sql_elapsed_ms": 3,
+          "schema_calls": 0,
+          "query_calls": 1
+        },
+        {
+          "index": 2,
+          "turn_id": "01a182e5-4f4d-7fb3-a968-34c362450314",
+          "question": "把时间改为2026年8月，其余口径和两列输出不变，仍只列有成交的区域。",
+          "correct": true,
+          "rows_correct": true,
+          "actual_query_verified": true,
+          "history_verified": true,
+          "history_count": 1,
+          "route_status": "routed",
+          "elapsed_seconds": 6.333180961002654,
+          "final": {
+            "sql": "SELECT r.region_name AS 区域名称, SUM(o.total_cents) AS 销售额_分 FROM crm_sales.orders AS o JOIN crm_sales.customers AS c ON c.id = o.customer_id JOIN crm_sales.regions AS r ON r.id = c.region_id WHERE o.status = 'paid' AND o.order_date >= '2026-08-01' AND o.order_date < '2026-09-01' GROUP BY r.region_name ORDER BY r.region_name",
+            "columns": [
+              "区域名称",
+              "销售额_分"
+            ],
+            "rows": [
+              [
+                "区域07",
+                38400
+              ],
+              [
+                "区域13",
+                50400
+              ],
+              [
+                "华南",
+                26400
+              ],
+              [
+                "西南",
+                32400
+              ]
+            ],
+            "answer": ""
+          },
+          "main_model": {
+            "responses": 2,
+            "observed_attempts": 2,
+            "usage_unknown_attempt_notices": 0,
+            "duplicate_records_ignored": 0,
+            "conflicting_response_records": 0,
+            "input_tokens": 61325,
+            "output_tokens": 316,
+            "output_usage_coverage": 1.0,
+            "input_usage_coverage": 1.0,
+            "cache_usage_coverage": 1.0,
+            "cache_hit_request_rate": 1.0,
+            "weighted_cached_token_ratio": 0.8056746840603343,
+            "cached_input_tokens": 49408,
+            "cache_write_input_tokens": 0,
+            "cache_write_usage_coverage": 1.0,
+            "invalid_cache_counts": 0,
+            "per_response": [
+              {
+                "response_id": "resp_0316655564889495016ae20575ce7c819ab5afb044c08c80b7",
+                "input_tokens": 30545,
+                "output_tokens": 154,
+                "cached_input_tokens": 19072,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 11473,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.624390243902439
+              },
+              {
+                "response_id": "resp_0316655564889495016ae20578ae7c819a9493bd06b80d2b86",
+                "input_tokens": 30780,
+                "output_tokens": 162,
+                "cached_input_tokens": 30336,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 444,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.9855750487329434
+              }
+            ]
+          },
+          "sqwish": {
+            "route_calls": 1,
+            "http_attempts": 1,
+            "responses": 1,
+            "input_tokens": 8898,
+            "charge_usd": "0.000177960",
+            "known_charge_usd": "0.000177960",
+            "charge_coverage": 1.0,
+            "fallback_count": 0
+          },
+          "context_bytes": 47347,
+          "table_count": 16,
+          "sql_elapsed_ms": 73,
+          "schema_calls": 0,
+          "query_calls": 1
+        },
+        {
+          "index": 3,
+          "turn_id": "01a182e5-680b-71e3-8ab7-181bd4c470cd",
+          "question": "再回到2026年9月，只看华东，其余销售统计口径不变。只返回销售额（分），无成交显示0。",
+          "correct": true,
+          "rows_correct": true,
+          "actual_query_verified": true,
+          "history_verified": true,
+          "history_count": 2,
+          "route_status": "routed",
+          "elapsed_seconds": 6.9272867730032885,
+          "final": {
+            "sql": "SELECT COALESCE(SUM(o.total_cents), 0) AS 销售额_分 FROM crm_sales.orders AS o JOIN crm_sales.customers AS c ON c.id = o.customer_id JOIN crm_sales.regions AS r ON r.id = c.region_id WHERE o.status = 'paid' AND o.order_date >= '2026-09-01' AND o.order_date < '2026-10-01' AND r.region_name = '华东'",
+            "columns": [
+              "销售额_分"
+            ],
+            "rows": [
+              [
+                28400
+              ]
+            ],
+            "answer": ""
+          },
+          "main_model": {
+            "responses": 2,
+            "observed_attempts": 2,
+            "usage_unknown_attempt_notices": 0,
+            "duplicate_records_ignored": 0,
+            "conflicting_response_records": 0,
+            "input_tokens": 84507,
+            "output_tokens": 287,
+            "output_usage_coverage": 1.0,
+            "input_usage_coverage": 1.0,
+            "cache_usage_coverage": 1.0,
+            "cache_hit_request_rate": 1.0,
+            "weighted_cached_token_ratio": 0.8588164294082147,
+            "cached_input_tokens": 72576,
+            "cache_write_input_tokens": 0,
+            "cache_write_usage_coverage": 1.0,
+            "invalid_cache_counts": 0,
+            "per_response": [
+              {
+                "response_id": "resp_0316655564889495016ae2057c6bd0819a81d0190f884b360a",
+                "input_tokens": 42149,
+                "output_tokens": 155,
+                "cached_input_tokens": 30592,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 11557,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.7258060689458825
+              },
+              {
+                "response_id": "resp_0316655564889495016ae2057fafa4819a8030e6dc742838b6",
+                "input_tokens": 42358,
+                "output_tokens": 132,
+                "cached_input_tokens": 41984,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 374,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.9911704990792767
+              }
+            ]
+          },
+          "sqwish": {
+            "route_calls": 1,
+            "http_attempts": 1,
+            "responses": 1,
+            "input_tokens": 9265,
+            "charge_usd": "0.000185300",
+            "known_charge_usd": "0.000185300",
+            "charge_coverage": 1.0,
+            "fallback_count": 0
+          },
+          "context_bytes": 47347,
+          "table_count": 16,
+          "sql_elapsed_ms": 1,
+          "schema_calls": 0,
+          "query_calls": 1
+        },
+        {
+          "index": 4,
+          "turn_id": "01a182e5-854c-7583-b5a4-1f132f022ca7",
+          "question": "这些订单一共有多少张？只返回订单数，不能按商品明细重复计数。",
+          "correct": true,
+          "rows_correct": true,
+          "actual_query_verified": true,
+          "history_verified": true,
+          "history_count": 2,
+          "route_status": "routed",
+          "elapsed_seconds": 7.643959182998515,
+          "final": {
+            "sql": "SELECT COUNT(*) AS 订单数 FROM crm_sales.orders AS o JOIN crm_sales.customers AS c ON c.id = o.customer_id JOIN crm_sales.regions AS r ON r.id = c.region_id WHERE o.status = 'paid' AND o.order_date >= '2026-09-01' AND o.order_date < '2026-10-01' AND r.region_name = '华东'",
+            "columns": [
+              "订单数"
+            ],
+            "rows": [
+              [
+                4
+              ]
+            ],
+            "answer": ""
+          },
+          "main_model": {
+            "responses": 3,
+            "observed_attempts": 3,
+            "usage_unknown_attempt_notices": 0,
+            "duplicate_records_ignored": 0,
+            "conflicting_response_records": 0,
+            "input_tokens": 147419,
+            "output_tokens": 282,
+            "output_usage_coverage": 1.0,
+            "input_usage_coverage": 1.0,
+            "cache_usage_coverage": 1.0,
+            "cache_hit_request_rate": 1.0,
+            "weighted_cached_token_ratio": 0.9472863063784179,
+            "cached_input_tokens": 139648,
+            "cache_write_input_tokens": 0,
+            "cache_write_usage_coverage": 1.0,
+            "invalid_cache_counts": 0,
+            "per_response": [
+              {
+                "response_id": "resp_0316655564889495016ae205838080819aabd52c70f2149e97",
+                "input_tokens": 48238,
+                "output_tokens": 59,
+                "cached_input_tokens": 42240,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 5998,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.875658194784195
+              },
+              {
+                "response_id": "resp_0316655564889495016ae20586b28c819abcfd988ca6dba33d",
+                "input_tokens": 49511,
+                "output_tokens": 108,
+                "cached_input_tokens": 48128,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 1383,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.9720668134353982
+              },
+              {
+                "response_id": "resp_0316655564889495016ae205885f8c819a8c19c77a3022bfd2",
+                "input_tokens": 49670,
+                "output_tokens": 115,
+                "cached_input_tokens": 49280,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 390,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.9921481779746326
+              }
+            ]
+          },
+          "sqwish": {
+            "route_calls": 1,
+            "http_attempts": 1,
+            "responses": 1,
+            "input_tokens": 9203,
+            "charge_usd": "0.000184060",
+            "known_charge_usd": "0.000184060",
+            "charge_coverage": 1.0,
+            "fallback_count": 0
+          },
+          "context_bytes": 23634,
+          "table_count": 7,
+          "sql_elapsed_ms": 1,
+          "schema_calls": 1,
+          "query_calls": 1
+        }
+      ],
+      "startup_seconds": 3.5072239130022353,
+      "complete": true,
+      "session_seconds": 45.79946499899961,
+      "main_model": {
+        "responses": 9,
+        "observed_attempts": 9,
+        "usage_unknown_attempt_notices": 0,
+        "duplicate_records_ignored": 0,
+        "conflicting_response_records": 0,
+        "input_tokens": 331376,
+        "output_tokens": 1203,
+        "output_usage_coverage": 1.0,
+        "input_usage_coverage": 1.0,
+        "cache_usage_coverage": 1.0,
+        "cache_hit_request_rate": 0.8888888888888888,
+        "weighted_cached_token_ratio": 0.8463135531842982,
+        "cached_input_tokens": 280448,
+        "cache_write_input_tokens": 0,
+        "cache_write_usage_coverage": 1.0,
+        "invalid_cache_counts": 0,
+        "per_response": [
+          {
+            "response_id": "resp_0316655564889495016ae2056f26dc819ab782027661b2e724",
+            "input_tokens": 18944,
+            "output_tokens": 156,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 18944,
+            "cache_usage_available": true,
+            "cache_hit": false,
+            "cached_token_ratio": 0.0
+          },
+          {
+            "response_id": "resp_0316655564889495016ae205722b20819aa905b33191d730c6",
+            "input_tokens": 19181,
+            "output_tokens": 162,
+            "cached_input_tokens": 18816,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 365,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.9809707523069704
+          },
+          {
+            "response_id": "resp_0316655564889495016ae20575ce7c819ab5afb044c08c80b7",
+            "input_tokens": 30545,
+            "output_tokens": 154,
+            "cached_input_tokens": 19072,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 11473,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.624390243902439
+          },
+          {
+            "response_id": "resp_0316655564889495016ae20578ae7c819a9493bd06b80d2b86",
+            "input_tokens": 30780,
+            "output_tokens": 162,
+            "cached_input_tokens": 30336,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 444,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.9855750487329434
+          },
+          {
+            "response_id": "resp_0316655564889495016ae2057c6bd0819a81d0190f884b360a",
+            "input_tokens": 42149,
+            "output_tokens": 155,
+            "cached_input_tokens": 30592,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 11557,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.7258060689458825
+          },
+          {
+            "response_id": "resp_0316655564889495016ae2057fafa4819a8030e6dc742838b6",
+            "input_tokens": 42358,
+            "output_tokens": 132,
+            "cached_input_tokens": 41984,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 374,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.9911704990792767
+          },
+          {
+            "response_id": "resp_0316655564889495016ae205838080819aabd52c70f2149e97",
+            "input_tokens": 48238,
+            "output_tokens": 59,
+            "cached_input_tokens": 42240,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 5998,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.875658194784195
+          },
+          {
+            "response_id": "resp_0316655564889495016ae20586b28c819abcfd988ca6dba33d",
+            "input_tokens": 49511,
+            "output_tokens": 108,
+            "cached_input_tokens": 48128,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 1383,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.9720668134353982
+          },
+          {
+            "response_id": "resp_0316655564889495016ae205885f8c819a8c19c77a3022bfd2",
+            "input_tokens": 49670,
+            "output_tokens": 115,
+            "cached_input_tokens": 49280,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 390,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.9921481779746326
+          }
+        ]
+      },
+      "sqwish": {
+        "route_calls": 4,
+        "http_attempts": 4,
+        "responses": 4,
+        "input_tokens": 35894,
+        "charge_usd": "0.000717880",
+        "known_charge_usd": "0.000717880",
+        "charge_coverage": 1.0,
+        "fallback_count": 0
+      },
+      "repetition": 1,
+      "report_dir": "/home/marsloving/projects/codex-db-router/db-router/reports/multiturn-20261028T142322Z-6305801c"
+    },
+    {
+      "run_id": "multiturn-20261028T142410Z-3b9ebd6b",
+      "group": "baseline",
+      "scenario": "M02",
+      "git_sha": "000ebdda5a3b33a0141b7779e3bb0d3faa7b32f3",
+      "dirty": false,
+      "binary_sha256": "47210a1f29564e1375a08c277b1c0b4d785b600338959ebe616d4bc9463ee191",
+      "code_mode_host_sha256": "96bb568c4ce6b1c0ab8cce59be28d9ffdfca61306b2e8245cc010efa96fb5f9e",
+      "image_id": "sha256:7638f57c9027dca919c2a38ded5b35aba58e841c3bafa00d327d07affebec1d8",
+      "model": "gpt-6.1-terra",
+      "reasoning": "low",
+      "turns": [
+        {
+          "index": 1,
+          "turn_id": "01a182e5-b4c1-7493-8c14-aceea60f3ce9",
+          "question": "2026年9月有已付款销售订单成交的各区域，销售额分别是多少（按客户所属区域，不扣退货）？只列有成交的区域，按顺序返回区域名称、销售额（分）。",
+          "correct": true,
+          "rows_correct": true,
+          "actual_query_verified": true,
+          "history_verified": true,
+          "history_count": 0,
+          "route_status": "baseline",
+          "elapsed_seconds": 16.38633916099934,
+          "final": {
+            "sql": "SELECT r.region_name AS 区域名称, SUM(o.total_cents) AS 销售额分 FROM crm_sales.orders AS o JOIN crm_sales.customers AS c ON c.id = o.customer_id JOIN crm_sales.regions AS r ON r.id = c.region_id WHERE o.status = 'paid' AND o.order_date >= '2026-09-01' AND o.order_date < '2026-10-01' GROUP BY r.id, r.region_name ORDER BY r.region_name",
+            "columns": [
+              "区域名称",
+              "销售额分"
+            ],
+            "rows": [
+              [
+                "区域08",
+                40400
+              ],
+              [
+                "区域11",
+                46400
+              ],
+              [
+                "区域14",
+                52400
+              ],
+              [
+                "华东",
+                28400
+              ]
+            ],
+            "answer": ""
+          },
+          "main_model": {
+            "responses": 2,
+            "observed_attempts": 2,
+            "usage_unknown_attempt_notices": 0,
+            "duplicate_records_ignored": 0,
+            "conflicting_response_records": 0,
+            "input_tokens": 92083,
+            "output_tokens": 385,
+            "output_usage_coverage": 1.0,
+            "input_usage_coverage": 1.0,
+            "cache_usage_coverage": 1.0,
+            "cache_hit_request_rate": 0.5,
+            "weighted_cached_token_ratio": 0.49624795021882434,
+            "cached_input_tokens": 45696,
+            "cache_write_input_tokens": 0,
+            "cache_write_usage_coverage": 1.0,
+            "invalid_cache_counts": 0,
+            "per_response": [
+              {
+                "response_id": "resp_047cc67e022eb89a016ae20598eb2c8199839902f64d86404c",
+                "input_tokens": 45921,
+                "output_tokens": 161,
+                "cached_input_tokens": 0,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 45921,
+                "cache_usage_available": true,
+                "cache_hit": false,
+                "cached_token_ratio": 0.0
+              },
+              {
+                "response_id": "resp_047cc67e022eb89a016ae2059ba7308199862fbc4dc14e0a0b",
+                "input_tokens": 46162,
+                "output_tokens": 224,
+                "cached_input_tokens": 45696,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 466,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.9899051167627052
+              }
+            ]
+          },
+          "sqwish": {
+            "route_calls": 0,
+            "http_attempts": 0,
+            "responses": 0,
+            "input_tokens": null,
+            "charge_usd": "0",
+            "known_charge_usd": "0",
+            "charge_coverage": null,
+            "fallback_count": 0
+          },
+          "context_bytes": 163103,
+          "table_count": 60,
+          "sql_elapsed_ms": 1,
+          "schema_calls": 0,
+          "query_calls": 1
+        },
+        {
+          "index": 2,
+          "turn_id": "01a182e5-f4bd-79e0-8976-68be00bf0d97",
+          "question": "把时间改为2026年8月，其余口径和两列输出不变，仍只列有成交的区域。",
+          "correct": true,
+          "rows_correct": true,
+          "actual_query_verified": true,
+          "history_verified": true,
+          "history_count": 1,
+          "route_status": "baseline",
+          "elapsed_seconds": 6.588848446997872,
+          "final": {
+            "sql": "SELECT r.region_name AS 区域名称, SUM(o.total_cents) AS 销售额分 FROM crm_sales.orders AS o JOIN crm_sales.customers AS c ON c.id = o.customer_id JOIN crm_sales.regions AS r ON r.id = c.region_id WHERE o.status = 'paid' AND o.order_date >= '2026-08-01' AND o.order_date < '2026-09-01' GROUP BY r.id, r.region_name ORDER BY r.region_name",
+            "columns": [
+              "区域名称",
+              "销售额分"
+            ],
+            "rows": [
+              [
+                "区域07",
+                38400
+              ],
+              [
+                "区域13",
+                50400
+              ],
+              [
+                "华南",
+                26400
+              ],
+              [
+                "西南",
+                32400
+              ]
+            ],
+            "answer": ""
+          },
+          "main_model": {
+            "responses": 2,
+            "observed_attempts": 2,
+            "usage_unknown_attempt_notices": 0,
+            "duplicate_records_ignored": 0,
+            "conflicting_response_records": 0,
+            "input_tokens": 169371,
+            "output_tokens": 342,
+            "output_usage_coverage": 1.0,
+            "input_usage_coverage": 1.0,
+            "cache_usage_coverage": 1.0,
+            "cache_hit_request_rate": 1.0,
+            "weighted_cached_token_ratio": 0.7693406781562369,
+            "cached_input_tokens": 130304,
+            "cache_write_input_tokens": 0,
+            "cache_write_usage_coverage": 1.0,
+            "invalid_cache_counts": 0,
+            "per_response": [
+              {
+                "response_id": "resp_047cc67e022eb89a016ae205a0302c8199aa35cbe9e3500d85",
+                "input_tokens": 84565,
+                "output_tokens": 161,
+                "cached_input_tokens": 45952,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 38613,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.5433926565363921
+              },
+              {
+                "response_id": "resp_047cc67e022eb89a016ae205a36b54819999fa599d35103df7",
+                "input_tokens": 84806,
+                "output_tokens": 181,
+                "cached_input_tokens": 84352,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 454,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.9946466051930288
+              }
+            ]
+          },
+          "sqwish": {
+            "route_calls": 0,
+            "http_attempts": 0,
+            "responses": 0,
+            "input_tokens": null,
+            "charge_usd": "0",
+            "known_charge_usd": "0",
+            "charge_coverage": null,
+            "fallback_count": 0
+          },
+          "context_bytes": 163103,
+          "table_count": 60,
+          "sql_elapsed_ms": 1,
+          "schema_calls": 0,
+          "query_calls": 1
+        },
+        {
+          "index": 3,
+          "turn_id": "01a182e6-15d2-76e1-8573-d76d9aa0d99d",
+          "question": "再回到2026年9月，只看华东，其余销售统计口径不变。只返回销售额（分），无成交显示0。",
+          "correct": true,
+          "rows_correct": true,
+          "actual_query_verified": true,
+          "history_verified": true,
+          "history_count": 2,
+          "route_status": "baseline",
+          "elapsed_seconds": 7.974698084995907,
+          "final": {
+            "sql": "SELECT COALESCE(SUM(o.total_cents), 0) AS 销售额分 FROM crm_sales.orders AS o JOIN crm_sales.customers AS c ON c.id = o.customer_id JOIN crm_sales.regions AS r ON r.id = c.region_id WHERE o.status = 'paid' AND o.order_date >= '2026-09-01' AND o.order_date < '2026-10-01' AND r.region_name = '华东'",
+            "columns": [
+              "销售额分"
+            ],
+            "rows": [
+              [
+                28400
+              ]
+            ],
+            "answer": ""
+          },
+          "main_model": {
+            "responses": 2,
+            "observed_attempts": 2,
+            "usage_unknown_attempt_notices": 0,
+            "duplicate_records_ignored": 0,
+            "conflicting_response_records": 0,
+            "input_tokens": 246553,
+            "output_tokens": 325,
+            "output_usage_coverage": 1.0,
+            "input_usage_coverage": 1.0,
+            "cache_usage_coverage": 1.0,
+            "cache_hit_request_rate": 1.0,
+            "weighted_cached_token_ratio": 0.8420745235304377,
+            "cached_input_tokens": 207616,
+            "cache_write_input_tokens": 0,
+            "cache_write_usage_coverage": 1.0,
+            "invalid_cache_counts": 0,
+            "per_response": [
+              {
+                "response_id": "resp_047cc67e022eb89a016ae205a6fa5c819993fc9876eecba240",
+                "input_tokens": 123171,
+                "output_tokens": 158,
+                "cached_input_tokens": 84608,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 38563,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.6869149393932014
+              },
+              {
+                "response_id": "resp_047cc67e022eb89a016ae205aa9d6c81999320d116001039d8",
+                "input_tokens": 123382,
+                "output_tokens": 167,
+                "cached_input_tokens": 123008,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 374,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.9969687636770356
+              }
+            ]
+          },
+          "sqwish": {
+            "route_calls": 0,
+            "http_attempts": 0,
+            "responses": 0,
+            "input_tokens": null,
+            "charge_usd": "0",
+            "known_charge_usd": "0",
+            "charge_coverage": null,
+            "fallback_count": 0
+          },
+          "context_bytes": 163103,
+          "table_count": 60,
+          "sql_elapsed_ms": 1,
+          "schema_calls": 0,
+          "query_calls": 1
+        },
+        {
+          "index": 4,
+          "turn_id": "01a182e6-34fb-7482-ab1e-19bc2c558afa",
+          "question": "这些订单一共有多少张？只返回订单数，不能按商品明细重复计数。",
+          "correct": true,
+          "rows_correct": true,
+          "actual_query_verified": true,
+          "history_verified": true,
+          "history_count": 2,
+          "route_status": "baseline",
+          "elapsed_seconds": 8.406661125998653,
+          "final": {
+            "sql": "SELECT COUNT(*) AS 订单数 FROM crm_sales.orders AS o JOIN crm_sales.customers AS c ON c.id = o.customer_id JOIN crm_sales.regions AS r ON r.id = c.region_id WHERE o.status = 'paid' AND o.order_date >= '2026-09-01' AND o.order_date < '2026-10-01' AND r.region_name = '华东'",
+            "columns": [
+              "订单数"
+            ],
+            "rows": [
+              [
+                4
+              ]
+            ],
+            "answer": ""
+          },
+          "main_model": {
+            "responses": 2,
+            "observed_attempts": 2,
+            "usage_unknown_attempt_notices": 0,
+            "duplicate_records_ignored": 0,
+            "conflicting_response_records": 0,
+            "input_tokens": 323637,
+            "output_tokens": 269,
+            "output_usage_coverage": 1.0,
+            "input_usage_coverage": 1.0,
+            "cache_usage_coverage": 1.0,
+            "cache_hit_request_rate": 1.0,
+            "weighted_cached_token_ratio": 0.8799982696663237,
+            "cached_input_tokens": 284800,
+            "cache_write_input_tokens": 0,
+            "cache_write_usage_coverage": 1.0,
+            "invalid_cache_counts": 0,
+            "per_response": [
+              {
+                "response_id": "resp_047cc67e022eb89a016ae205af5d64819988331b4290c725d6",
+                "input_tokens": 161721,
+                "output_tokens": 144,
+                "cached_input_tokens": 123264,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 38457,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.7622015693694696
+              },
+              {
+                "response_id": "resp_047cc67e022eb89a016ae205b44d288199b904c67ea951b5b8",
+                "input_tokens": 161916,
+                "output_tokens": 125,
+                "cached_input_tokens": 161536,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 380,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.997653104078658
+              }
+            ]
+          },
+          "sqwish": {
+            "route_calls": 0,
+            "http_attempts": 0,
+            "responses": 0,
+            "input_tokens": null,
+            "charge_usd": "0",
+            "known_charge_usd": "0",
+            "charge_coverage": null,
+            "fallback_count": 0
+          },
+          "context_bytes": 163103,
+          "table_count": 60,
+          "sql_elapsed_ms": 1,
+          "schema_calls": 0,
+          "query_calls": 1
+        }
+      ],
+      "startup_seconds": 3.4289690719961072,
+      "complete": true,
+      "session_seconds": 43.20454524899833,
+      "main_model": {
+        "responses": 8,
+        "observed_attempts": 8,
+        "usage_unknown_attempt_notices": 0,
+        "duplicate_records_ignored": 0,
+        "conflicting_response_records": 0,
+        "input_tokens": 831644,
+        "output_tokens": 1321,
+        "output_usage_coverage": 1.0,
+        "input_usage_coverage": 1.0,
+        "cache_usage_coverage": 1.0,
+        "cache_hit_request_rate": 0.875,
+        "weighted_cached_token_ratio": 0.8037285184526072,
+        "cached_input_tokens": 668416,
+        "cache_write_input_tokens": 0,
+        "cache_write_usage_coverage": 1.0,
+        "invalid_cache_counts": 0,
+        "per_response": [
+          {
+            "response_id": "resp_047cc67e022eb89a016ae20598eb2c8199839902f64d86404c",
+            "input_tokens": 45921,
+            "output_tokens": 161,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 45921,
+            "cache_usage_available": true,
+            "cache_hit": false,
+            "cached_token_ratio": 0.0
+          },
+          {
+            "response_id": "resp_047cc67e022eb89a016ae2059ba7308199862fbc4dc14e0a0b",
+            "input_tokens": 46162,
+            "output_tokens": 224,
+            "cached_input_tokens": 45696,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 466,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.9899051167627052
+          },
+          {
+            "response_id": "resp_047cc67e022eb89a016ae205a0302c8199aa35cbe9e3500d85",
+            "input_tokens": 84565,
+            "output_tokens": 161,
+            "cached_input_tokens": 45952,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 38613,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.5433926565363921
+          },
+          {
+            "response_id": "resp_047cc67e022eb89a016ae205a36b54819999fa599d35103df7",
+            "input_tokens": 84806,
+            "output_tokens": 181,
+            "cached_input_tokens": 84352,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 454,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.9946466051930288
+          },
+          {
+            "response_id": "resp_047cc67e022eb89a016ae205a6fa5c819993fc9876eecba240",
+            "input_tokens": 123171,
+            "output_tokens": 158,
+            "cached_input_tokens": 84608,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 38563,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.6869149393932014
+          },
+          {
+            "response_id": "resp_047cc67e022eb89a016ae205aa9d6c81999320d116001039d8",
+            "input_tokens": 123382,
+            "output_tokens": 167,
+            "cached_input_tokens": 123008,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 374,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.9969687636770356
+          },
+          {
+            "response_id": "resp_047cc67e022eb89a016ae205af5d64819988331b4290c725d6",
+            "input_tokens": 161721,
+            "output_tokens": 144,
+            "cached_input_tokens": 123264,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 38457,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.7622015693694696
+          },
+          {
+            "response_id": "resp_047cc67e022eb89a016ae205b44d288199b904c67ea951b5b8",
+            "input_tokens": 161916,
+            "output_tokens": 125,
+            "cached_input_tokens": 161536,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 380,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.997653104078658
+          }
+        ]
+      },
+      "sqwish": {
+        "route_calls": 0,
+        "http_attempts": 0,
+        "responses": 0,
+        "input_tokens": null,
+        "charge_usd": "0",
+        "known_charge_usd": "0",
+        "charge_coverage": null,
+        "fallback_count": 0
+      },
+      "repetition": 1,
+      "report_dir": "/home/marsloving/projects/codex-db-router/db-router/reports/multiturn-20261028T142410Z-3b9ebd6b"
+    },
+    {
+      "run_id": "multiturn-20261028T142456Z-fee59552",
+      "group": "baseline",
+      "scenario": "M03",
+      "git_sha": "000ebdda5a3b33a0141b7779e3bb0d3faa7b32f3",
+      "dirty": false,
+      "binary_sha256": "47210a1f29564e1375a08c277b1c0b4d785b600338959ebe616d4bc9463ee191",
+      "code_mode_host_sha256": "96bb568c4ce6b1c0ab8cce59be28d9ffdfca61306b2e8245cc010efa96fb5f9e",
+      "image_id": "sha256:7638f57c9027dca919c2a38ded5b35aba58e841c3bafa00d327d07affebec1d8",
+      "model": "gpt-6.1-terra",
+      "reasoning": "low",
+      "turns": [
+        {
+          "index": 1,
+          "turn_id": "01a182e6-68a1-7203-9c04-7906014b8915",
+          "question": "列出至少有一笔已付款销售订单的CRM客户，只返回客户编码，客户不重复计数，不限制订单日期。",
+          "correct": true,
+          "rows_correct": true,
+          "actual_query_verified": true,
+          "history_verified": true,
+          "history_count": 0,
+          "route_status": "baseline",
+          "elapsed_seconds": 12.167823894000321,
+          "final": {
+            "sql": "SELECT c.customer_code FROM crm_sales.customers AS c WHERE EXISTS (SELECT 1 FROM crm_sales.orders AS o WHERE o.customer_id = c.id AND o.status = 'paid') ORDER BY c.customer_code",
+            "columns": [
+              "customer_code"
+            ],
+            "rows": [
+              [
+                "C001"
+              ],
+              [
+                "C002"
+              ],
+              [
+                "C003"
+              ],
+              [
+                "C004"
+              ],
+              [
+                "C006"
+              ],
+              [
+                "C007"
+              ],
+              [
+                "C008"
+              ],
+              [
+                "C009"
+              ],
+              [
+                "C011"
+              ],
+              [
+                "C012"
+              ],
+              [
+                "C013"
+              ],
+              [
+                "C014"
+              ]
+            ],
+            "answer": "共12个客户。"
+          },
+          "main_model": {
+            "responses": 2,
+            "observed_attempts": 2,
+            "usage_unknown_attempt_notices": 0,
+            "duplicate_records_ignored": 0,
+            "conflicting_response_records": 0,
+            "input_tokens": 91992,
+            "output_tokens": 217,
+            "output_usage_coverage": 1.0,
+            "input_usage_coverage": 1.0,
+            "cache_usage_coverage": 1.0,
+            "cache_hit_request_rate": 0.5,
+            "weighted_cached_token_ratio": 0.49673884685624836,
+            "cached_input_tokens": 45696,
+            "cache_write_input_tokens": 0,
+            "cache_write_usage_coverage": 1.0,
+            "invalid_cache_counts": 0,
+            "per_response": [
+              {
+                "response_id": "resp_03214989baa08502016ae205c50804819aab94a5f7d6e3f2bb",
+                "input_tokens": 45900,
+                "output_tokens": 96,
+                "cached_input_tokens": 0,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 45900,
+                "cache_usage_available": true,
+                "cache_hit": false,
+                "cached_token_ratio": 0.0
+              },
+              {
+                "response_id": "resp_03214989baa08502016ae205c76908819a93bf739370deb020",
+                "input_tokens": 46092,
+                "output_tokens": 121,
+                "cached_input_tokens": 45696,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 396,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.99140848737308
+              }
+            ]
+          },
+          "sqwish": {
+            "route_calls": 0,
+            "http_attempts": 0,
+            "responses": 0,
+            "input_tokens": null,
+            "charge_usd": "0",
+            "known_charge_usd": "0",
+            "charge_coverage": null,
+            "fallback_count": 0
+          },
+          "context_bytes": 163103,
+          "table_count": 60,
+          "sql_elapsed_ms": 1,
+          "schema_calls": 0,
+          "query_calls": 1
+        },
+        {
+          "index": 2,
+          "turn_id": "01a182e6-99ef-7080-96c4-74412697935a",
+          "question": "这些客户共有多少位？只返回客户数。",
+          "correct": true,
+          "rows_correct": true,
+          "actual_query_verified": true,
+          "history_verified": true,
+          "history_count": 1,
+          "route_status": "baseline",
+          "elapsed_seconds": 4.438961000996642,
+          "final": {
+            "sql": "SELECT COUNT(*) AS customer_count FROM crm_sales.customers AS c WHERE EXISTS (SELECT 1 FROM crm_sales.orders AS o WHERE o.customer_id = c.id AND o.status = 'paid')",
+            "columns": [
+              "customer_count"
+            ],
+            "rows": [
+              [
+                12
+              ]
+            ],
+            "answer": "12"
+          },
+          "main_model": {
+            "responses": 2,
+            "observed_attempts": 2,
+            "usage_unknown_attempt_notices": 0,
+            "duplicate_records_ignored": 0,
+            "conflicting_response_records": 0,
+            "input_tokens": 168893,
+            "output_tokens": 163,
+            "output_usage_coverage": 1.0,
+            "input_usage_coverage": 1.0,
+            "cache_usage_coverage": 1.0,
+            "cache_hit_request_rate": 1.0,
+            "weighted_cached_token_ratio": 0.7707601854428544,
+            "cached_input_tokens": 130176,
+            "cache_write_input_tokens": 0,
+            "cache_write_usage_coverage": 1.0,
+            "invalid_cache_counts": 0,
+            "per_response": [
+              {
+                "response_id": "resp_03214989baa08502016ae205c993ac819aab81062082bb4755",
+                "input_tokens": 84375,
+                "output_tokens": 92,
+                "cached_input_tokens": 45952,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 38423,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.5446162962962963
+              },
+              {
+                "response_id": "resp_03214989baa08502016ae205cc1dd8819aaf66dcf781484124",
+                "input_tokens": 84518,
+                "output_tokens": 71,
+                "cached_input_tokens": 84224,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 294,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.996521451051847
+              }
+            ]
+          },
+          "sqwish": {
+            "route_calls": 0,
+            "http_attempts": 0,
+            "responses": 0,
+            "input_tokens": null,
+            "charge_usd": "0",
+            "known_charge_usd": "0",
+            "charge_coverage": null,
+            "fallback_count": 0
+          },
+          "context_bytes": 163103,
+          "table_count": 60,
+          "sql_elapsed_ms": 89,
+          "schema_calls": 0,
+          "query_calls": 1
+        },
+        {
+          "index": 3,
+          "turn_id": "01a182e6-ab44-70e2-8918-8267ac677aa0",
+          "question": "他们已开具（issued）发票的含税总额是多少？只返回总额（分），没有开票显示0。",
+          "correct": true,
+          "rows_correct": true,
+          "actual_query_verified": true,
+          "history_verified": true,
+          "history_count": 2,
+          "route_status": "baseline",
+          "elapsed_seconds": 5.339025364999543,
+          "final": {
+            "sql": "SELECT COALESCE(SUM(i.gross_cents), 0) AS total_gross_cents FROM finance.invoices AS i JOIN finance.customers AS f ON f.id = i.customer_id JOIN crm_sales.customers AS c ON c.customer_code = f.customer_code WHERE i.status = 'issued' AND EXISTS (SELECT 1 FROM crm_sales.orders AS o WHERE o.customer_id = c.id AND o.status = 'paid')",
+            "columns": [
+              "total_gross_cents"
+            ],
+            "rows": [
+              [
+                214248
+              ]
+            ],
+            "answer": "214248"
+          },
+          "main_model": {
+            "responses": 2,
+            "observed_attempts": 2,
+            "usage_unknown_attempt_notices": 0,
+            "duplicate_records_ignored": 0,
+            "conflicting_response_records": 0,
+            "input_tokens": 245735,
+            "output_tokens": 267,
+            "output_usage_coverage": 1.0,
+            "input_usage_coverage": 1.0,
+            "cache_usage_coverage": 1.0,
+            "cache_hit_request_rate": 1.0,
+            "weighted_cached_token_ratio": 0.8422731804586241,
+            "cached_input_tokens": 206976,
+            "cache_write_input_tokens": 0,
+            "cache_write_usage_coverage": 1.0,
+            "invalid_cache_counts": 0,
+            "per_response": [
+              {
+                "response_id": "resp_03214989baa08502016ae205ce2cd8819a81552e1e3500f0d4",
+                "input_tokens": 122769,
+                "output_tokens": 142,
+                "cached_input_tokens": 84352,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 38417,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.6870789857374419
+              },
+              {
+                "response_id": "resp_03214989baa08502016ae205d10a84819a841d5e1624f8e3c9",
+                "input_tokens": 122966,
+                "output_tokens": 125,
+                "cached_input_tokens": 122624,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 342,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.9972187433924825
+              }
+            ]
+          },
+          "sqwish": {
+            "route_calls": 0,
+            "http_attempts": 0,
+            "responses": 0,
+            "input_tokens": null,
+            "charge_usd": "0",
+            "known_charge_usd": "0",
+            "charge_coverage": null,
+            "fallback_count": 0
+          },
+          "context_bytes": 163103,
+          "table_count": 60,
+          "sql_elapsed_ms": 2,
+          "schema_calls": 0,
+          "query_calls": 1
+        },
+        {
+          "index": 4,
+          "turn_id": "01a182e6-c021-7750-b15b-867a268eb623",
+          "question": "换个问题：列出订单关联为空的全部售后工单，只返回工单号。",
+          "correct": true,
+          "rows_correct": true,
+          "actual_query_verified": true,
+          "history_verified": true,
+          "history_count": 2,
+          "route_status": "baseline",
+          "elapsed_seconds": 4.740138193003077,
+          "final": {
+            "sql": "SELECT ticket_no FROM crm_sales.support_tickets WHERE order_id IS NULL ORDER BY ticket_no",
+            "columns": [
+              "ticket_no"
+            ],
+            "rows": [
+              [
+                "SUPPORT_TICKETS-0007"
+              ],
+              [
+                "SUPPORT_TICKETS-0014"
+              ],
+              [
+                "SUPPORT_TICKETS-0021"
+              ],
+              [
+                "SUPPORT_TICKETS-0028"
+              ]
+            ],
+            "answer": ""
+          },
+          "main_model": {
+            "responses": 2,
+            "observed_attempts": 2,
+            "usage_unknown_attempt_notices": 0,
+            "duplicate_records_ignored": 0,
+            "conflicting_response_records": 0,
+            "input_tokens": 322680,
+            "output_tokens": 156,
+            "output_usage_coverage": 1.0,
+            "input_usage_coverage": 1.0,
+            "cache_usage_coverage": 1.0,
+            "cache_hit_request_rate": 1.0,
+            "weighted_cached_token_ratio": 0.879831411925127,
+            "cached_input_tokens": 283904,
+            "cache_write_input_tokens": 0,
+            "cache_write_usage_coverage": 1.0,
+            "invalid_cache_counts": 0,
+            "per_response": [
+              {
+                "response_id": "resp_03214989baa08502016ae205d3ab68819a9c3b4b74366425b2",
+                "input_tokens": 161263,
+                "output_tokens": 66,
+                "cached_input_tokens": 122752,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 38511,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.7611913458139808
+              },
+              {
+                "response_id": "resp_03214989baa08502016ae205d65728819a87df416080ff6064",
+                "input_tokens": 161417,
+                "output_tokens": 90,
+                "cached_input_tokens": 161152,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 265,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.9983582893995057
+              }
+            ]
+          },
+          "sqwish": {
+            "route_calls": 0,
+            "http_attempts": 0,
+            "responses": 0,
+            "input_tokens": null,
+            "charge_usd": "0",
+            "known_charge_usd": "0",
+            "charge_coverage": null,
+            "fallback_count": 0
+          },
+          "context_bytes": 163103,
+          "table_count": 60,
+          "sql_elapsed_ms": 3,
+          "schema_calls": 0,
+          "query_calls": 1
+        }
+      ],
+      "startup_seconds": 3.7247324279960594,
+      "complete": true,
+      "session_seconds": 31.030259492996265,
+      "main_model": {
+        "responses": 8,
+        "observed_attempts": 8,
+        "usage_unknown_attempt_notices": 0,
+        "duplicate_records_ignored": 0,
+        "conflicting_response_records": 0,
+        "input_tokens": 829300,
+        "output_tokens": 803,
+        "output_usage_coverage": 1.0,
+        "input_usage_coverage": 1.0,
+        "cache_usage_coverage": 1.0,
+        "cache_hit_request_rate": 0.875,
+        "weighted_cached_token_ratio": 0.8039937296515133,
+        "cached_input_tokens": 666752,
+        "cache_write_input_tokens": 0,
+        "cache_write_usage_coverage": 1.0,
+        "invalid_cache_counts": 0,
+        "per_response": [
+          {
+            "response_id": "resp_03214989baa08502016ae205c50804819aab94a5f7d6e3f2bb",
+            "input_tokens": 45900,
+            "output_tokens": 96,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 45900,
+            "cache_usage_available": true,
+            "cache_hit": false,
+            "cached_token_ratio": 0.0
+          },
+          {
+            "response_id": "resp_03214989baa08502016ae205c76908819a93bf739370deb020",
+            "input_tokens": 46092,
+            "output_tokens": 121,
+            "cached_input_tokens": 45696,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 396,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.99140848737308
+          },
+          {
+            "response_id": "resp_03214989baa08502016ae205c993ac819aab81062082bb4755",
+            "input_tokens": 84375,
+            "output_tokens": 92,
+            "cached_input_tokens": 45952,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 38423,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.5446162962962963
+          },
+          {
+            "response_id": "resp_03214989baa08502016ae205cc1dd8819aaf66dcf781484124",
+            "input_tokens": 84518,
+            "output_tokens": 71,
+            "cached_input_tokens": 84224,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 294,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.996521451051847
+          },
+          {
+            "response_id": "resp_03214989baa08502016ae205ce2cd8819a81552e1e3500f0d4",
+            "input_tokens": 122769,
+            "output_tokens": 142,
+            "cached_input_tokens": 84352,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 38417,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.6870789857374419
+          },
+          {
+            "response_id": "resp_03214989baa08502016ae205d10a84819a841d5e1624f8e3c9",
+            "input_tokens": 122966,
+            "output_tokens": 125,
+            "cached_input_tokens": 122624,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 342,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.9972187433924825
+          },
+          {
+            "response_id": "resp_03214989baa08502016ae205d3ab68819a9c3b4b74366425b2",
+            "input_tokens": 161263,
+            "output_tokens": 66,
+            "cached_input_tokens": 122752,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 38511,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.7611913458139808
+          },
+          {
+            "response_id": "resp_03214989baa08502016ae205d65728819a87df416080ff6064",
+            "input_tokens": 161417,
+            "output_tokens": 90,
+            "cached_input_tokens": 161152,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 265,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.9983582893995057
+          }
+        ]
+      },
+      "sqwish": {
+        "route_calls": 0,
+        "http_attempts": 0,
+        "responses": 0,
+        "input_tokens": null,
+        "charge_usd": "0",
+        "known_charge_usd": "0",
+        "charge_coverage": null,
+        "fallback_count": 0
+      },
+      "repetition": 1,
+      "report_dir": "/home/marsloving/projects/codex-db-router/db-router/reports/multiturn-20261028T142456Z-fee59552"
+    },
+    {
+      "run_id": "multiturn-20261028T142528Z-7a05a129",
+      "group": "optimized",
+      "scenario": "M03",
+      "git_sha": "000ebdda5a3b33a0141b7779e3bb0d3faa7b32f3",
+      "dirty": false,
+      "binary_sha256": "47210a1f29564e1375a08c277b1c0b4d785b600338959ebe616d4bc9463ee191",
+      "code_mode_host_sha256": "96bb568c4ce6b1c0ab8cce59be28d9ffdfca61306b2e8245cc010efa96fb5f9e",
+      "image_id": "sha256:7638f57c9027dca919c2a38ded5b35aba58e841c3bafa00d327d07affebec1d8",
+      "model": "gpt-6.1-terra",
+      "reasoning": "low",
+      "turns": [
+        {
+          "index": 1,
+          "turn_id": "01a182e6-e8bf-7122-b6b1-8ff56f9db008",
+          "question": "列出至少有一笔已付款销售订单的CRM客户，只返回客户编码，客户不重复计数，不限制订单日期。",
+          "correct": true,
+          "rows_correct": true,
+          "actual_query_verified": true,
+          "history_verified": true,
+          "history_count": 0,
+          "route_status": "routed",
+          "elapsed_seconds": 18.608129874999577,
+          "final": {
+            "sql": "SELECT c.customer_code FROM crm_sales.customers AS c WHERE EXISTS (SELECT 1 FROM crm_sales.orders AS o WHERE o.customer_id = c.id AND o.status = 'paid') ORDER BY c.customer_code",
+            "columns": [
+              "customer_code"
+            ],
+            "rows": [
+              [
+                "C001"
+              ],
+              [
+                "C002"
+              ],
+              [
+                "C003"
+              ],
+              [
+                "C004"
+              ],
+              [
+                "C006"
+              ],
+              [
+                "C007"
+              ],
+              [
+                "C008"
+              ],
+              [
+                "C009"
+              ],
+              [
+                "C011"
+              ],
+              [
+                "C012"
+              ],
+              [
+                "C013"
+              ],
+              [
+                "C014"
+              ]
+            ],
+            "answer": "共12个客户。"
+          },
+          "main_model": {
+            "responses": 2,
+            "observed_attempts": 2,
+            "usage_unknown_attempt_notices": 0,
+            "duplicate_records_ignored": 0,
+            "conflicting_response_records": 0,
+            "input_tokens": 38038,
+            "output_tokens": 217,
+            "output_usage_coverage": 1.0,
+            "input_usage_coverage": 1.0,
+            "cache_usage_coverage": 1.0,
+            "cache_hit_request_rate": 0.5,
+            "weighted_cached_token_ratio": 0.4912981755087018,
+            "cached_input_tokens": 18688,
+            "cache_write_input_tokens": 0,
+            "cache_write_usage_coverage": 1.0,
+            "invalid_cache_counts": 0,
+            "per_response": [
+              {
+                "response_id": "resp_04139b9e643b2018016ae205eae3e0819a9a41007538af72ef",
+                "input_tokens": 18923,
+                "output_tokens": 96,
+                "cached_input_tokens": 0,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 18923,
+                "cache_usage_available": true,
+                "cache_hit": false,
+                "cached_token_ratio": 0.0
+              },
+              {
+                "response_id": "resp_04139b9e643b2018016ae205ed9450819aa25cd0a76bc118da",
+                "input_tokens": 19115,
+                "output_tokens": 121,
+                "cached_input_tokens": 18688,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 427,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.9776615223646351
+              }
+            ]
+          },
+          "sqwish": {
+            "route_calls": 1,
+            "http_attempts": 1,
+            "responses": 1,
+            "input_tokens": 8499,
+            "charge_usd": "0.000169980",
+            "known_charge_usd": "0.000169980",
+            "charge_coverage": 1.0,
+            "fallback_count": 0
+          },
+          "context_bytes": 47347,
+          "table_count": 16,
+          "sql_elapsed_ms": 1,
+          "schema_calls": 0,
+          "query_calls": 1
+        },
+        {
+          "index": 2,
+          "turn_id": "01a182e7-38f8-7241-86f1-fd5c1dc7219c",
+          "question": "这些客户共有多少位？只返回客户数。",
+          "correct": true,
+          "rows_correct": true,
+          "actual_query_verified": true,
+          "history_verified": true,
+          "history_count": 1,
+          "route_status": "routed",
+          "elapsed_seconds": 5.71677886100224,
+          "final": {
+            "sql": "SELECT COUNT(*) AS customer_count FROM crm_sales.customers AS c WHERE EXISTS (SELECT 1 FROM crm_sales.orders AS o WHERE o.customer_id = c.id AND o.status = 'paid')",
+            "columns": [
+              "customer_count"
+            ],
+            "rows": [
+              [
+                12
+              ]
+            ],
+            "answer": "12"
+          },
+          "main_model": {
+            "responses": 2,
+            "observed_attempts": 2,
+            "usage_unknown_attempt_notices": 0,
+            "duplicate_records_ignored": 0,
+            "conflicting_response_records": 0,
+            "input_tokens": 56331,
+            "output_tokens": 160,
+            "output_usage_coverage": 1.0,
+            "input_usage_coverage": 1.0,
+            "cache_usage_coverage": 1.0,
+            "cache_hit_request_rate": 1.0,
+            "weighted_cached_token_ratio": 0.8316557490546945,
+            "cached_input_tokens": 46848,
+            "cache_write_input_tokens": 0,
+            "cache_write_usage_coverage": 1.0,
+            "invalid_cache_counts": 0,
+            "per_response": [
+              {
+                "response_id": "resp_04139b9e643b2018016ae205f2d354819a98dcd771181e8c62",
+                "input_tokens": 28096,
+                "output_tokens": 88,
+                "cached_input_tokens": 18944,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 9152,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.6742596810933941
+              },
+              {
+                "response_id": "resp_04139b9e643b2018016ae205f57e64819a9c5b65c04c39fffa",
+                "input_tokens": 28235,
+                "output_tokens": 72,
+                "cached_input_tokens": 27904,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 331,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.9882769612183461
+              }
+            ]
+          },
+          "sqwish": {
+            "route_calls": 1,
+            "http_attempts": 1,
+            "responses": 1,
+            "input_tokens": 8764,
+            "charge_usd": "0.000175280",
+            "known_charge_usd": "0.000175280",
+            "charge_coverage": 1.0,
+            "fallback_count": 0
+          },
+          "context_bytes": 37517,
+          "table_count": 13,
+          "sql_elapsed_ms": 0,
+          "schema_calls": 0,
+          "query_calls": 1
+        },
+        {
+          "index": 3,
+          "turn_id": "01a182e7-4f18-7b90-8a51-d6902b33108f",
+          "question": "他们已开具（issued）发票的含税总额是多少？只返回总额（分），没有开票显示0。",
+          "correct": true,
+          "rows_correct": true,
+          "actual_query_verified": true,
+          "history_verified": true,
+          "history_count": 2,
+          "route_status": "routed",
+          "elapsed_seconds": 8.54368703399814,
+          "final": {
+            "sql": "SELECT COALESCE(SUM(i.gross_cents), 0) AS total_gross_cents FROM finance.invoices AS i JOIN finance.customers AS fc ON fc.id = i.customer_id JOIN crm_sales.customers AS c ON c.customer_code = fc.customer_code WHERE i.status = 'issued' AND EXISTS (SELECT 1 FROM crm_sales.orders AS o WHERE o.customer_id = c.id AND o.status = 'paid')",
+            "columns": [
+              "total_gross_cents"
+            ],
+            "rows": [
+              [
+                214248
+              ]
+            ],
+            "answer": "214248"
+          },
+          "main_model": {
+            "responses": 3,
+            "observed_attempts": 3,
+            "usage_unknown_attempt_notices": 0,
+            "duplicate_records_ignored": 0,
+            "conflicting_response_records": 0,
+            "input_tokens": 102089,
+            "output_tokens": 321,
+            "output_usage_coverage": 1.0,
+            "input_usage_coverage": 1.0,
+            "cache_usage_coverage": 1.0,
+            "cache_hit_request_rate": 1.0,
+            "weighted_cached_token_ratio": 0.9315793082506441,
+            "cached_input_tokens": 95104,
+            "cache_write_input_tokens": 0,
+            "cache_write_usage_coverage": 1.0,
+            "invalid_cache_counts": 0,
+            "per_response": [
+              {
+                "response_id": "resp_04139b9e643b2018016ae205f95b24819aa55c34e98b46c95e",
+                "input_tokens": 32749,
+                "output_tokens": 54,
+                "cached_input_tokens": 28032,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 4717,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.8559650676356529
+              },
+              {
+                "response_id": "resp_04139b9e643b2018016ae205fbed60819a874e33ff5a877757",
+                "input_tokens": 34572,
+                "output_tokens": 141,
+                "cached_input_tokens": 32640,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 1932,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.9441166261714682
+              },
+              {
+                "response_id": "resp_04139b9e643b2018016ae205fe13fc819ab6b6b9318b2607ca",
+                "input_tokens": 34768,
+                "output_tokens": 126,
+                "cached_input_tokens": 34432,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 336,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.99033594109526
+              }
+            ]
+          },
+          "sqwish": {
+            "route_calls": 1,
+            "http_attempts": 1,
+            "responses": 1,
+            "input_tokens": 9018,
+            "charge_usd": "0.000180360",
+            "known_charge_usd": "0.000180360",
+            "charge_coverage": 1.0,
+            "fallback_count": 0
+          },
+          "context_bytes": 17988,
+          "table_count": 6,
+          "sql_elapsed_ms": 0,
+          "schema_calls": 1,
+          "query_calls": 1
+        },
+        {
+          "index": 4,
+          "turn_id": "01a182e7-7368-7231-bf43-cd57ef8fe368",
+          "question": "换个问题：列出订单关联为空的全部售后工单，只返回工单号。",
+          "correct": true,
+          "rows_correct": true,
+          "actual_query_verified": true,
+          "history_verified": true,
+          "history_count": 2,
+          "route_status": "routed",
+          "elapsed_seconds": 6.969763822999084,
+          "final": {
+            "sql": "SELECT ticket_no FROM crm_sales.support_tickets WHERE order_id IS NULL ORDER BY ticket_no",
+            "columns": [
+              "ticket_no"
+            ],
+            "rows": [
+              [
+                "SUPPORT_TICKETS-0007"
+              ],
+              [
+                "SUPPORT_TICKETS-0014"
+              ],
+              [
+                "SUPPORT_TICKETS-0021"
+              ],
+              [
+                "SUPPORT_TICKETS-0028"
+              ]
+            ],
+            "answer": ""
+          },
+          "main_model": {
+            "responses": 2,
+            "observed_attempts": 2,
+            "usage_unknown_attempt_notices": 0,
+            "duplicate_records_ignored": 0,
+            "conflicting_response_records": 0,
+            "input_tokens": 81437,
+            "output_tokens": 157,
+            "output_usage_coverage": 1.0,
+            "input_usage_coverage": 1.0,
+            "cache_usage_coverage": 1.0,
+            "cache_hit_request_rate": 1.0,
+            "weighted_cached_token_ratio": 0.9210555398651719,
+            "cached_input_tokens": 75008,
+            "cache_write_input_tokens": 0,
+            "cache_write_usage_coverage": 1.0,
+            "invalid_cache_counts": 0,
+            "per_response": [
+              {
+                "response_id": "resp_04139b9e643b2018016ae206020a64819a954987172df9a237",
+                "input_tokens": 40642,
+                "output_tokens": 65,
+                "cached_input_tokens": 34560,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 6082,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.8503518527631514
+              },
+              {
+                "response_id": "resp_04139b9e643b2018016ae206050d50819a88c5fdbb7ba8903e",
+                "input_tokens": 40795,
+                "output_tokens": 92,
+                "cached_input_tokens": 40448,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 347,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.991494055644074
+              }
+            ]
+          },
+          "sqwish": {
+            "route_calls": 1,
+            "http_attempts": 1,
+            "responses": 1,
+            "input_tokens": 9057,
+            "charge_usd": "0.000181140",
+            "known_charge_usd": "0.000181140",
+            "charge_coverage": 1.0,
+            "fallback_count": 0
+          },
+          "context_bytes": 23634,
+          "table_count": 7,
+          "sql_elapsed_ms": 1,
+          "schema_calls": 0,
+          "query_calls": 1
+        }
+      ],
+      "startup_seconds": 4.392418863993953,
+      "complete": true,
+      "session_seconds": 44.64942817299743,
+      "main_model": {
+        "responses": 9,
+        "observed_attempts": 9,
+        "usage_unknown_attempt_notices": 0,
+        "duplicate_records_ignored": 0,
+        "conflicting_response_records": 0,
+        "input_tokens": 277895,
+        "output_tokens": 855,
+        "output_usage_coverage": 1.0,
+        "input_usage_coverage": 1.0,
+        "cache_usage_coverage": 1.0,
+        "cache_hit_request_rate": 0.8888888888888888,
+        "weighted_cached_token_ratio": 0.8479749545691718,
+        "cached_input_tokens": 235648,
+        "cache_write_input_tokens": 0,
+        "cache_write_usage_coverage": 1.0,
+        "invalid_cache_counts": 0,
+        "per_response": [
+          {
+            "response_id": "resp_04139b9e643b2018016ae205eae3e0819a9a41007538af72ef",
+            "input_tokens": 18923,
+            "output_tokens": 96,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 18923,
+            "cache_usage_available": true,
+            "cache_hit": false,
+            "cached_token_ratio": 0.0
+          },
+          {
+            "response_id": "resp_04139b9e643b2018016ae205ed9450819aa25cd0a76bc118da",
+            "input_tokens": 19115,
+            "output_tokens": 121,
+            "cached_input_tokens": 18688,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 427,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.9776615223646351
+          },
+          {
+            "response_id": "resp_04139b9e643b2018016ae205f2d354819a98dcd771181e8c62",
+            "input_tokens": 28096,
+            "output_tokens": 88,
+            "cached_input_tokens": 18944,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 9152,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.6742596810933941
+          },
+          {
+            "response_id": "resp_04139b9e643b2018016ae205f57e64819a9c5b65c04c39fffa",
+            "input_tokens": 28235,
+            "output_tokens": 72,
+            "cached_input_tokens": 27904,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 331,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.9882769612183461
+          },
+          {
+            "response_id": "resp_04139b9e643b2018016ae205f95b24819aa55c34e98b46c95e",
+            "input_tokens": 32749,
+            "output_tokens": 54,
+            "cached_input_tokens": 28032,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 4717,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.8559650676356529
+          },
+          {
+            "response_id": "resp_04139b9e643b2018016ae205fbed60819a874e33ff5a877757",
+            "input_tokens": 34572,
+            "output_tokens": 141,
+            "cached_input_tokens": 32640,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 1932,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.9441166261714682
+          },
+          {
+            "response_id": "resp_04139b9e643b2018016ae205fe13fc819ab6b6b9318b2607ca",
+            "input_tokens": 34768,
+            "output_tokens": 126,
+            "cached_input_tokens": 34432,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 336,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.99033594109526
+          },
+          {
+            "response_id": "resp_04139b9e643b2018016ae206020a64819a954987172df9a237",
+            "input_tokens": 40642,
+            "output_tokens": 65,
+            "cached_input_tokens": 34560,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 6082,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.8503518527631514
+          },
+          {
+            "response_id": "resp_04139b9e643b2018016ae206050d50819a88c5fdbb7ba8903e",
+            "input_tokens": 40795,
+            "output_tokens": 92,
+            "cached_input_tokens": 40448,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 347,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.991494055644074
+          }
+        ]
+      },
+      "sqwish": {
+        "route_calls": 4,
+        "http_attempts": 4,
+        "responses": 4,
+        "input_tokens": 35338,
+        "charge_usd": "0.000706760",
+        "known_charge_usd": "0.000706760",
+        "charge_coverage": 1.0,
+        "fallback_count": 0
+      },
+      "repetition": 1,
+      "report_dir": "/home/marsloving/projects/codex-db-router/db-router/reports/multiturn-20261028T142528Z-7a05a129"
+    },
+    {
+      "run_id": "multiturn-20261028T142616Z-eff5f716",
+      "group": "optimized",
+      "scenario": "M04",
+      "git_sha": "000ebdda5a3b33a0141b7779e3bb0d3faa7b32f3",
+      "dirty": false,
+      "binary_sha256": "47210a1f29564e1375a08c277b1c0b4d785b600338959ebe616d4bc9463ee191",
+      "code_mode_host_sha256": "96bb568c4ce6b1c0ab8cce59be28d9ffdfca61306b2e8245cc010efa96fb5f9e",
+      "image_id": "sha256:7638f57c9027dca919c2a38ded5b35aba58e841c3bafa00d327d07affebec1d8",
+      "model": "gpt-6.1-terra",
+      "reasoning": "low",
+      "turns": [
+        {
+          "index": 1,
+          "turn_id": "01a182e7-a44d-7683-9e70-085a0ae24bde",
+          "question": "2026年9月发生出入库的各物料，净变动多少件？按已记录的带正负号变动数量汇总，不再次给出库数量取负。只列有变动记录的物料，按顺序返回物料编码、净变动件数。",
+          "correct": true,
+          "rows_correct": true,
+          "actual_query_verified": true,
+          "history_verified": true,
+          "history_count": 0,
+          "route_status": "routed",
+          "elapsed_seconds": 16.27243680000538,
+          "final": {
+            "sql": "SELECT i.item_code AS 物料编码, SUM(m.quantity) AS 净变动件数 FROM erp_supply.inventory_movements AS m JOIN erp_supply.items AS i ON i.id = m.item_id WHERE m.movement_on >= '2026-09-01' AND m.movement_on < '2026-10-01' GROUP BY i.item_code ORDER BY i.item_code",
+            "columns": [
+              "物料编码",
+              "净变动件数"
+            ],
+            "rows": [
+              [
+                "SKU002",
+                30
+              ],
+              [
+                "SKU005",
+                -30
+              ],
+              [
+                "SKU008",
+                30
+              ],
+              [
+                "SKU011",
+                -30
+              ],
+              [
+                "SKU014",
+                30
+              ]
+            ],
+            "answer": "2026年9月各物料净变动件数如上。"
+          },
+          "main_model": {
+            "responses": 2,
+            "observed_attempts": 2,
+            "usage_unknown_attempt_notices": 0,
+            "duplicate_records_ignored": 0,
+            "conflicting_response_records": 0,
+            "input_tokens": 19808,
+            "output_tokens": 308,
+            "output_usage_coverage": 1.0,
+            "input_usage_coverage": 1.0,
+            "cache_usage_coverage": 1.0,
+            "cache_hit_request_rate": 1.0,
+            "weighted_cached_token_ratio": 0.7819063004846527,
+            "cached_input_tokens": 15488,
+            "cache_write_input_tokens": 0,
+            "cache_write_usage_coverage": 1.0,
+            "invalid_cache_counts": 0,
+            "per_response": [
+              {
+                "response_id": "resp_0f1d5fb221d75d1d016ae206194924819ba6ba2d4b978750de",
+                "input_tokens": 9788,
+                "output_tokens": 147,
+                "cached_input_tokens": 5888,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 3900,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.601552921945239
+              },
+              {
+                "response_id": "resp_0f1d5fb221d75d1d016ae2061c6510819b98601f1e53b48b5b",
+                "input_tokens": 10020,
+                "output_tokens": 161,
+                "cached_input_tokens": 9600,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 420,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.9580838323353293
+              }
+            ]
+          },
+          "sqwish": {
+            "route_calls": 1,
+            "http_attempts": 1,
+            "responses": 1,
+            "input_tokens": 8534,
+            "charge_usd": "0.000170680",
+            "known_charge_usd": "0.000170680",
+            "charge_coverage": 1.0,
+            "fallback_count": 0
+          },
+          "context_bytes": 7766,
+          "table_count": 3,
+          "sql_elapsed_ms": 2,
+          "schema_calls": 0,
+          "query_calls": 1
+        },
+        {
+          "index": 2,
+          "turn_id": "01a182e7-e8ff-7013-b446-0d0c7f6a9256",
+          "question": "只看物料编码SKU002那种物料，其余口径不变。仍按顺序返回物料编码、净变动件数。",
+          "correct": true,
+          "rows_correct": true,
+          "actual_query_verified": true,
+          "history_verified": true,
+          "history_count": 1,
+          "route_status": "routed",
+          "elapsed_seconds": 7.1613157699976,
+          "final": {
+            "sql": "SELECT i.item_code AS 物料编码, SUM(m.quantity) AS 净变动件数 FROM erp_supply.inventory_movements AS m JOIN erp_supply.items AS i ON i.id = m.item_id WHERE m.movement_on >= '2026-09-01' AND m.movement_on < '2026-10-01' AND i.item_code = 'SKU002' GROUP BY i.item_code ORDER BY i.item_code",
+            "columns": [
+              "物料编码",
+              "净变动件数"
+            ],
+            "rows": [
+              [
+                "SKU002",
+                30
+              ]
+            ],
+            "answer": "SKU002在2026年9月的净变动为30件。"
+          },
+          "main_model": {
+            "responses": 2,
+            "observed_attempts": 2,
+            "usage_unknown_attempt_notices": 0,
+            "duplicate_records_ignored": 0,
+            "conflicting_response_records": 0,
+            "input_tokens": 36379,
+            "output_tokens": 294,
+            "output_usage_coverage": 1.0,
+            "input_usage_coverage": 1.0,
+            "cache_usage_coverage": 1.0,
+            "cache_hit_request_rate": 1.0,
+            "weighted_cached_token_ratio": 0.7635174138926304,
+            "cached_input_tokens": 27776,
+            "cache_write_input_tokens": 0,
+            "cache_write_usage_coverage": 1.0,
+            "invalid_cache_counts": 0,
+            "per_response": [
+              {
+                "response_id": "resp_0f1d5fb221d75d1d016ae20620cd08819ba00ebe84670f1d4a",
+                "input_tokens": 18085,
+                "output_tokens": 148,
+                "cached_input_tokens": 9856,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 8229,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.5449820293060548
+              },
+              {
+                "response_id": "resp_0f1d5fb221d75d1d016ae20623e330819baed1f93b9b4489f0",
+                "input_tokens": 18294,
+                "output_tokens": 146,
+                "cached_input_tokens": 17920,
+                "cache_write_input_tokens": 0,
+                "ordinary_input_tokens": 374,
+                "cache_usage_available": true,
+                "cache_hit": true,
+                "cached_token_ratio": 0.9795561386246857
+              }
+            ]
+          },
+          "sqwish": {
+            "route_calls": 1,
+            "http_attempts": 1,
+            "responses": 1,
+            "input_tokens": 8906,
+            "charge_usd": "0.000178120",
+            "known_charge_usd": "0.000178120",
+            "charge_coverage": 1.0,
+            "fallback_count": 0
+          },
+          "context_bytes": 32994,
+          "table_count": 12,
+          "sql_elapsed_ms": 1,
+          "schema_calls": 0,
+          "query_calls": 1
+        }
+      ],
+      "startup_seconds": 4.455955883997376,
+      "complete": false,
+      "error": "",
+      "session_seconds": 268.46337830700213,
+      "main_model": {
+        "responses": 5,
+        "observed_attempts": 6,
+        "usage_unknown_attempt_notices": 1,
+        "duplicate_records_ignored": 0,
+        "conflicting_response_records": 0,
+        "input_tokens": 82525,
+        "output_tokens": 737,
+        "output_usage_coverage": 0.8333333333333334,
+        "input_usage_coverage": 0.8333333333333334,
+        "cache_usage_coverage": 0.8333333333333334,
+        "cache_hit_request_rate": 1.0,
+        "weighted_cached_token_ratio": 0.7445016661617692,
+        "cached_input_tokens": 61440,
+        "cache_write_input_tokens": 0,
+        "cache_write_usage_coverage": 0.8333333333333334,
+        "invalid_cache_counts": 0,
+        "per_response": [
+          {
+            "response_id": "resp_0f1d5fb221d75d1d016ae206194924819ba6ba2d4b978750de",
+            "input_tokens": 9788,
+            "output_tokens": 147,
+            "cached_input_tokens": 5888,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 3900,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.601552921945239
+          },
+          {
+            "response_id": "resp_0f1d5fb221d75d1d016ae2061c6510819b98601f1e53b48b5b",
+            "input_tokens": 10020,
+            "output_tokens": 161,
+            "cached_input_tokens": 9600,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 420,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.9580838323353293
+          },
+          {
+            "response_id": "resp_0f1d5fb221d75d1d016ae20620cd08819ba00ebe84670f1d4a",
+            "input_tokens": 18085,
+            "output_tokens": 148,
+            "cached_input_tokens": 9856,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 8229,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.5449820293060548
+          },
+          {
+            "response_id": "resp_0f1d5fb221d75d1d016ae20623e330819baed1f93b9b4489f0",
+            "input_tokens": 18294,
+            "output_tokens": 146,
+            "cached_input_tokens": 17920,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 374,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.9795561386246857
+          },
+          {
+            "response_id": "resp_0f1d5fb221d75d1d016ae20627a448819bb70a5f725fdedd77",
+            "input_tokens": 26338,
+            "output_tokens": 135,
+            "cached_input_tokens": 18176,
+            "cache_write_input_tokens": 0,
+            "ordinary_input_tokens": 8162,
+            "cache_usage_available": true,
+            "cache_hit": true,
+            "cached_token_ratio": 0.6901055509150277
+          }
+        ]
+      },
+      "sqwish": {
+        "route_calls": 3,
+        "http_attempts": 3,
+        "responses": 3,
+        "input_tokens": 26691,
+        "charge_usd": "0.000533820",
+        "known_charge_usd": "0.000533820",
+        "charge_coverage": 1.0,
+        "fallback_count": 0
+      },
+      "repetition": 1,
+      "report_dir": "/home/marsloving/projects/codex-db-router/db-router/reports/multiturn-20261028T142616Z-eff5f716"
+    }
+  ],
+  "fatal": [
+    {
+      "case": "M04",
+      "group": "optimized",
+      "error": ""
+    }
+  ]
+}

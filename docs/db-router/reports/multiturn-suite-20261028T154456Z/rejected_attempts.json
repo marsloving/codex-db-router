@@ -1,0 +1,57 @@
+[
+  {
+    "run_id": "multiturn-20261028T160209Z-9a11440c",
+    "group": "optimized",
+    "scenario": "M04",
+    "git_sha": "0880bb03b1eb59fdb049edfbc951033c04e13e5e",
+    "dirty": false,
+    "binary_sha256": "47210a1f29564e1375a08c277b1c0b4d785b600338959ebe616d4bc9463ee191",
+    "code_mode_host_sha256": "96bb568c4ce6b1c0ab8cce59be28d9ffdfca61306b2e8245cc010efa96fb5f9e",
+    "image_id": "sha256:7638f57c9027dca919c2a38ded5b35aba58e841c3bafa00d327d07affebec1d8",
+    "model": "gpt-6.1-terra",
+    "reasoning": "low",
+    "output_format": "schema",
+    "guards": {
+      "bytes": 262144,
+      "outside_whitespace": 4096
+    },
+    "turns": [],
+    "startup_seconds": 5.640667890998884,
+    "complete": false,
+    "error": "turn failed: {'message': 'You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 7:21 PM.', 'codexErrorInfo': 'usageLimitExceeded', 'additionalDetails': None, 'misalignment': None}",
+    "error_type": "RuntimeError",
+    "session_seconds": 30.5997805779989,
+    "usage_unknown_notices": 1,
+    "main_model": {
+      "responses": 0,
+      "observed_attempts": 1,
+      "usage_unknown_attempt_notices": 1,
+      "duplicate_records_ignored": 0,
+      "conflicting_response_records": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "output_usage_coverage": 0.0,
+      "input_usage_coverage": 0.0,
+      "cache_usage_coverage": 0.0,
+      "cache_hit_request_rate": null,
+      "weighted_cached_token_ratio": null,
+      "cached_input_tokens": null,
+      "cache_write_input_tokens": null,
+      "cache_write_usage_coverage": 0.0,
+      "invalid_cache_counts": 0,
+      "per_response": []
+    },
+    "sqwish": {
+      "route_calls": 1,
+      "http_attempts": 1,
+      "responses": 1,
+      "input_tokens": 8582,
+      "charge_usd": "0.000171640",
+      "known_charge_usd": "0.000171640",
+      "charge_coverage": 1.0,
+      "fallback_count": 0
+    },
+    "repetition": 2,
+    "report_dir": "/home/marsloving/projects/codex-db-router/db-router/reports/multiturn-20261028T160209Z-9a11440c"
+  }
+]
